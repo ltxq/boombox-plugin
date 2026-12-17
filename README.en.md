@@ -5,7 +5,7 @@
 A music plugin for **Paper / Purpur 1.21.11** (Java 21; Folia support is experimental). Music follows the player as 3D audio through [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat). Messages are available in Thai, English and Japanese.
 
 > [!NOTE]
-> 1.0.0 is a pre-release. It builds and passes its unit tests, but the newest features have not been fully tested on a live server.
+> Folia support is experimental.
 
 ## Features
 - YouTube, SoundCloud, Bandcamp playback; Spotify, Apple Music, Deezer, Bilibili and NicoNico links are matched to a playable source

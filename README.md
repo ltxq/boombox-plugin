@@ -6,7 +6,7 @@
 **ไทย** · [English](README.en.md) · [ดาวน์โหลด](https://github.com/ltxq/boombox-plugin/releases) · [Changelog](CHANGELOG.md)
 
 > [!NOTE]
-> เวอร์ชัน 1.0.0 เป็น pre-release: ผ่าน build และ unit test แล้ว แต่ฟีเจอร์ชุดล่าสุดยังไม่ได้ทดสอบครบบนเซิร์ฟเวอร์จริง และการรองรับ Folia ยังเป็นขั้นทดลอง
+> การรองรับ Folia ยังเป็นขั้นทดลอง
 
 ปลั๊กอินเล่นเพลงสำหรับ **Paper / Purpur / Folia 1.21.11** (Java 21) เสียงเพลงเป็นเสียง 3 มิติติดตัวผู้เล่นผ่าน **Simple Voice Chat**
 รองรับ YouTube, SoundCloud, Spotify, Apple Music, Bandcamp, Deezer, Bilibili และ NicoNico พร้อมข้อความ 3 ภาษา (ไทย / English / 日本語)

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (pre-release)
+## 1.0.0
 
 First public release.
 

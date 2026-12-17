@@ -23,4 +23,4 @@ jobs:
           (cd target && sha256sum Boombox-*.jar > SHA256SUMS.txt)
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" "$jar" target/SHA256SUMS.txt \
-            --title "Boombox $GITHUB_REF_NAME" --notes-file notes.md --prerelease --verify-tag
+            --title "Boombox $GITHUB_REF_NAME" --notes-file notes.md --latest --verify-tag
