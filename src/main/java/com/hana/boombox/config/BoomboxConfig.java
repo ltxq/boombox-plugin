@@ -39,6 +39,7 @@ public class BoomboxConfig {
     private String youtubeOauthRefreshToken;
     private boolean youtubeAutoFallback;
     private String youtubePoToken;
+    private boolean youtubeOauthAutoPrompt;
     private String youtubeVisitorData;
     private String youtubeRemoteCipherUrl;
     private String youtubeRemoteCipherPassword;
@@ -94,6 +95,7 @@ public class BoomboxConfig {
         this.youtubeOauthEnabled = config.getBoolean("youtube.oauth.enabled", false);
         this.youtubeOauthRefreshToken = config.getString("youtube.oauth.refresh-token", "");
         this.youtubeAutoFallback = config.getBoolean("youtube.auto-fallback", true);
+        this.youtubeOauthAutoPrompt = config.getBoolean("youtube.oauth.auto-prompt", true);
         this.youtubePoToken = config.getString("youtube.po-token", "").trim();
         this.youtubeVisitorData = config.getString("youtube.visitor-data", "").trim();
         this.youtubeRemoteCipherUrl = config.getString("youtube.remote-cipher.url", "").trim();
@@ -268,5 +270,10 @@ public class BoomboxConfig {
     /** อนุญาตให้เล่นไฟล์เสียงจากลิงก์ตรง (http/https) ทั่วไป ค่าเริ่มต้นปิด */
     public boolean isDirectUrlEnabled() {
         return directUrlEnabled;
+    }
+
+    /** แจ้งแอดมินพร้อมปุ่มคลิกเมื่อ YouTube บล็อก IP และยังไม่ได้ทำ OAuth */
+    public boolean isYoutubeOauthAutoPrompt() {
+        return youtubeOauthAutoPrompt;
     }
 }

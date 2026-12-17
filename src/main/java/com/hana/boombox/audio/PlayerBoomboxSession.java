@@ -46,6 +46,9 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
     /** จำนวนครั้งที่พยายามต่อสตรีมเพลงปัจจุบันที่หลุดกลางคัน (รีเซ็ตเมื่อเริ่มเพลงใหม่) */
     private int resumeAttempts = 0;
     private static final int MAX_RESUME_ATTEMPTS = 2;
+    /** จำนวนเพลงที่เล่นไม่ได้ติดกัน (รีเซ็ตเมื่อมีเสียงออกจริง) กันวนข้ามเพลงไม่รู้จบ */
+    private volatile int consecutiveFailures = 0;
+    private static final int MAX_CONSECUTIVE_FAILURES = 5;
     private long lastSpokeTime = 0;
     private volatile boolean isCurrentTrackFallback = false;
     private final java.util.concurrent.atomic.AtomicBoolean handlingFallback = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -192,6 +195,7 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
                             return new short[960]; // Buffering: send 20ms silence
                         }
 
+                        consecutiveFailures = 0;
                         byte[] data = frame.getData();
                         if (data == null || data.length < 4) {
                             return new short[960];
@@ -329,6 +333,13 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
     }
 
     public synchronized void play(AudioTrack track, boolean isFallback) {
+        // YouTube บล็อกเซิร์ฟเวอร์อยู่ → เล่นเพลงเดียวกันจาก SoundCloud ทันที (ไม่ต้องรอ YouTube ล้มเหลวก่อน)
+        if (!isFallback && AudioManager.isYoutubeTrack(track) && plugin.getAudioManager().isYoutubeBlocked()) {
+            trackQueue.setCurrentTrack(track);
+            if (plugin.getAudioManager().playYoutubeTrackFromFallback(this, track)) {
+                return;
+            }
+        }
         playInternal(track, isFallback, false);
     }
 
@@ -453,6 +464,21 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
         }
     }
 
+    /** ข้ามเพลงที่เล่นไม่ได้ แต่ถ้าล้มเหลวติดกันหลายเพลงให้หยุด (เช่น วนทั้งคิวแต่ไม่มีเพลงไหนเล่นได้) */
+    private void skipAfterFailure() {
+        if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+            consecutiveFailures = 0;
+            stop(false);
+            Player p = Bukkit.getPlayer(playerUuid);
+            if (p != null && p.isOnline()) {
+                p.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null)
+                        + "§cเล่นไม่ได้ติดกัน " + MAX_CONSECUTIVE_FAILURES + " เพลง จึงหยุดเล่นไว้ก่อน ลองเปิดเพลงใหม่อีกครั้ง");
+            }
+            return;
+        }
+        skip();
+    }
+
     public void stop() {
         stop(true);
     }
@@ -528,7 +554,7 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
             this.handlingFallback.set(false);
             trackQueue.markCurrentTrackFailed();
             if (!this.stopped) {
-                skip();
+                skipAfterFailure();
             }
         });
     }
@@ -577,6 +603,17 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
         if (endReason == AudioTrackEndReason.LOAD_FAILED) {
             this.isCurrentTrackFallback = false;
             handlingFallback.set(false);
+
+            // เพลง YouTube เล่นไม่ได้ → หาเพลงเดียวกันจาก SoundCloud แทนการข้ามเพลง
+            if (AudioManager.isYoutubeTrack(track)) {
+                if (exception != null && YoutubeBlockTracker.isBlockError(exception)) {
+                    plugin.getAudioManager().markYoutubeBlocked();
+                }
+                if (plugin.getAudioManager().playYoutubeTrackFromFallback(this, track)) {
+                    return;
+                }
+            }
+
             trackQueue.markCurrentTrackFailed();
             Player p = Bukkit.getPlayer(playerUuid);
             if (p != null && p.isOnline()) {
@@ -585,7 +622,7 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
                 p.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null)
                     + "§cไม่สามารถเล่นเพลง §f" + (track != null ? track.getInfo().title : "") + " §cได้: §e" + reason);
             }
-            skip();
+            skipAfterFailure();
             return;
         }
 

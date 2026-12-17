@@ -45,9 +45,11 @@ public class AudioManager {
     private final Map<UUID, Float> playerRadiusSettings = new ConcurrentHashMap<>();
     private final File userDataFile;
     private final YamlConfiguration userDataConfig;
-    private final YoutubeAudioSourceManager ytSource;
-    private final java.util.concurrent.atomic.AtomicBoolean youtubeBlocked = new java.util.concurrent.atomic.AtomicBoolean(false);
-    private final java.util.concurrent.atomic.AtomicLong lastYoutubeFailureTime = new java.util.concurrent.atomic.AtomicLong(0);
+    /** YouTube source ที่สลับตัวจริงได้ระหว่างรัน (เช่น หลังทำ OAuth สำเร็จ) */
+    private final SwitchableYoutubeSource ytSwitch;
+    private final YoutubeBlockTracker youtubeBlock = new YoutubeBlockTracker();
+    private volatile long lastOauthPromptTime = 0;
+    private static final long OAUTH_PROMPT_INTERVAL_MS = 6 * 60 * 60 * 1000L;
     private BukkitTask tickTask;
     private BukkitTask oauthTask;
     private volatile boolean shuttingDown = false;
@@ -69,8 +71,9 @@ public class AudioManager {
         this.playerManager.setItemLoaderThreadPoolSize(10);
 
         // 1. YouTube: OAuth / poToken / proxy / remote cipher ตามการตั้งค่า (ดู YoutubeSourceFactory)
-        this.ytSource = YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger());
-        playerManager.registerSourceManager(ytSource);
+        this.ytSwitch = new SwitchableYoutubeSource(
+                YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger()));
+        playerManager.registerSourceManager(ytSwitch);
 
         // 2. Register Resilient SoundCloud source manager (supports modern HLS Opus & MP3)
         ResilientSoundCloudFormatHandler scFormatHandler = new ResilientSoundCloudFormatHandler();
@@ -126,8 +129,9 @@ public class AudioManager {
 
             try {
                 long t0 = System.currentTimeMillis();
-                try (com.sedmelluq.discord.lavaplayer.tools.io.HttpInterface httpInterface = ytSource.getInterface()) {
-                    ytSource.getCipherManager().getCachedPlayerScript(httpInterface);
+                YoutubeAudioSourceManager yt = ytSwitch.current();
+                try (com.sedmelluq.discord.lavaplayer.tools.io.HttpInterface httpInterface = yt.getInterface()) {
+                    yt.getCipherManager().getCachedPlayerScript(httpInterface);
                 }
                 long elapsed = System.currentTimeMillis() - t0;
                 plugin.getLogger().info("[Boombox] YouTube player script warmed up (" + elapsed + "ms)");
@@ -219,15 +223,78 @@ public class AudioManager {
     }
 
     public boolean isYoutubeBlocked() {
-        return false;
+        return youtubeBlock.isBlocked();
     }
 
+    /** จำว่า YouTube บล็อก IP นี้อยู่ แล้วชวนแอดมินทำ OAuth (ถ้ายังไม่ได้ทำ) */
     public void markYoutubeBlocked() {
-        // Multi-client engine automatically selects working mobile/VR endpoints
+        if (youtubeBlock.markBlocked()) {
+            plugin.getLogger().warning("[Boombox] YouTube is blocking this server's IP. YouTube songs will be played"
+                    + " from SoundCloud for the next " + (YoutubeBlockTracker.DEFAULT_BLOCK_MILLIS / 60000) + " minutes.");
+            promptAdminsForOauth();
+        }
     }
 
     public void markYoutubeWorking() {
-        youtubeBlocked.set(false);
+        youtubeBlock.clear();
+    }
+
+    private boolean hasOauthToken() {
+        String token = plugin.getBoomboxConfig().getYoutubeOauthRefreshToken();
+        return token != null && !token.isEmpty();
+    }
+
+    /** แจ้งแอดมินที่ออนไลน์ให้กดปลดล็อก YouTube ได้ในคลิกเดียว (ไม่เกินทุก 6 ชั่วโมง) */
+    private void promptAdminsForOauth() {
+        if (hasOauthToken() || !plugin.getBoomboxConfig().isYoutubeOauthAutoPrompt()) return;
+        long now = System.currentTimeMillis();
+        if (now - lastOauthPromptTime < OAUTH_PROMPT_INTERVAL_MS) return;
+        lastOauthPromptTime = now;
+
+        plugin.getLogger().warning("[Boombox] Fix permanently: type /boombox oauth (in game or console) and sign in"
+                + " with a spare Google account. No restart needed.");
+        if (!plugin.isEnabled()) return;
+        try {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                net.kyori.adventure.text.Component button = net.kyori.adventure.text.Component
+                        .text("[คลิกที่นี่เพื่อปลดล็อก YouTube]")
+                        .color(net.kyori.adventure.text.format.NamedTextColor.GREEN)
+                        .decorate(net.kyori.adventure.text.format.TextDecoration.BOLD)
+                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/boombox oauth"))
+                        .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                net.kyori.adventure.text.Component.text("ล็อกอิน Google สำรองครั้งเดียว ใช้ได้ถาวร")));
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    if (p.hasPermission("hanaboombox.admin")) {
+                        p.sendMessage(plugin.getBoomboxConfig().getPrefix()
+                                + "§eYouTube บล็อก IP ของเซิร์ฟเวอร์นี้ ตอนนี้ระบบเล่นเพลงจาก SoundCloud แทนให้อัตโนมัติ");
+                        p.sendMessage(net.kyori.adventure.text.Component.text("  ").append(button));
+                    }
+                }
+            });
+        } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
+    }
+
+    /**
+     * เพลง YouTube เล่นไม่ได้ (ถูกบล็อก หรือ YouTube ถูกจำกัดอยู่) → หาเพลงเดียวกันใน SoundCloud แล้วเล่นแทน
+     * @return true ถ้าเริ่มหาแหล่งสำรองแล้ว
+     */
+    public boolean playYoutubeTrackFromFallback(PlayerBoomboxSession session, AudioTrack track) {
+        if (track == null || !plugin.getBoomboxConfig().isYoutubeAutoFallback()
+                || !plugin.getBoomboxConfig().isSoundcloudEnabled()) {
+            return false;
+        }
+        Player player = Bukkit.getPlayer(session.getPlayerUuid());
+        if (player == null || !player.isOnline()) return false;
+        String author = track.getInfo().author == null ? "" : track.getInfo().author.replace(" - Topic", "");
+        String phrase = (track.getInfo().title + " " + author).trim();
+        return tryPlatformFallback(player, "ytsearch:" + phrase, session, session.nextRequestId(), "youtube blocked");
+    }
+
+    public static boolean isYoutubeTrack(AudioTrack track) {
+        if (track == null) return false;
+        if (track.getSourceManager() instanceof YoutubeAudioSourceManager) return true;
+        String uri = track.getInfo().uri;
+        return uri != null && (uri.contains("youtube.com/") || uri.contains("youtu.be/"));
     }
 
     public void loadAndPlay(Player player, String rawInput) {
@@ -285,6 +352,12 @@ public class AudioManager {
 
                 final String finalQuery = resolvedQuery;
                 final long requestId = session.nextRequestId();
+
+                // YouTube บล็อกอยู่ → ไปหาจาก SoundCloud เลย ไม่ต้องรอ client ทุกตัวล้มเหลว
+                if (isYoutubeBlocked() && isYouTubeQuery(finalQuery)
+                        && tryPlatformFallback(player, finalQuery, session, requestId, "youtube blocked")) {
+                    return;
+                }
                 plugin.getLogger().info("[Boombox] Resolving audio item for " + player.getName() + ": " + finalQuery);
 
                 playerManager.loadItemOrdered(session, finalQuery, new AudioLoadResultHandler() {
@@ -337,6 +410,9 @@ public class AudioManager {
                     public void loadFailed(FriendlyException exception) {
                         String error = exception.getMessage() != null ? exception.getMessage() : "Unknown error";
                         plugin.getLogger().severe("[Boombox] Load failed for query " + finalQuery + ": " + error);
+                        if (isYouTubeQuery(finalQuery) && YoutubeBlockTracker.isBlockError(exception)) {
+                            markYoutubeBlocked();
+                        }
                         if (!plugin.isEnabled() || session.isRequestCancelled(requestId)) return;
                         if (tryPlatformFallback(player, finalQuery, session, requestId, error)) return;
                         sendMessageSafe(player, plugin.getBoomboxConfig().getMessage(
@@ -649,7 +725,7 @@ public class AudioManager {
     public void startYoutubeOauth(CommandSender sender) {
         oauthTask = Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
-                YoutubeOauth2Handler oauth = ytSource.getOauth2Handler();
+                YoutubeOauth2Handler oauth = ytSwitch.current().getOauth2Handler();
                 if (oauth == null) {
                     sender.sendMessage("§cไม่พบตัวจัดการ YouTube OAuth ในระบบ");
                     return;
@@ -724,12 +800,15 @@ public class AudioManager {
                                             plugin.getConfig().set("youtube.oauth.refresh-token", refreshToken);
                                             plugin.saveConfig();
                                             plugin.getBoomboxConfig().load();
+                                            // สร้าง YouTube source ใหม่ให้ client ที่รองรับ OAuth ขึ้นก่อน แล้วสลับทันที ไม่ต้องรีสตาร์ท
+                                            ytSwitch.swap(YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger()));
+                                            markYoutubeWorking();
                                         });
                                     } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
                                 }
 
                                 sender.sendMessage("§a§l✔ ยืนยันสิทธิ์สำเร็จ! บันทึก refresh token ลง config.yml แล้ว");
-                                sender.sendMessage("§7แนะนำให้รีสตาร์ทเซิร์ฟเวอร์หนึ่งครั้ง เพื่อให้ระบบใช้ client ที่รองรับ OAuth เป็นอันดับแรก");
+                                sender.sendMessage("§7มีผลทันที ไม่ต้องรีสตาร์ทเซิร์ฟเวอร์");
                                 return;
                             }
                         }
@@ -744,7 +823,7 @@ public class AudioManager {
     }
 
     public YoutubeAudioSourceManager getYtSource() {
-        return ytSource;
+        return ytSwitch.current();
     }
 
     /**

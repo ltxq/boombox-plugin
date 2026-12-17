@@ -51,10 +51,11 @@ sources:
   # ค่าเริ่มต้นปิด: ถ้าเปิด ผู้เล่นจะสั่งให้เซิร์ฟเวอร์ดาวน์โหลดจาก URL ใดก็ได้ (ระบบจะบล็อก IP ภายในให้)
   direct-url: false
 
-# ===== ปลดล็อก YouTube =====
-# YouTube บล็อก IP ของโฮสต์เช่า/datacenter (อาการ: "Sign in to confirm you're not a bot" หรือ "This video requires login")
-# ไม่มีวิธีไหนรับประกันได้ 100% เพราะ YouTube เปลี่ยนระบบบ่อย แต่ใช้หลายวิธีร่วมกันจะได้ผลดีที่สุด:
-#   1) OAuth (แนะนำที่สุด) : แอดมินพิมพ์ /boombox oauth ครั้งเดียว แล้วล็อกอินด้วยบัญชี Google สำรอง (อย่าใช้บัญชีหลัก)
+# ===== YouTube =====
+# ไม่ต้องตั้งค่าอะไรก็ใช้ได้: ถ้า YouTube บล็อก IP ของเซิร์ฟเวอร์ ระบบจะเล่นเพลงเดียวกันจาก SoundCloud แทนให้อัตโนมัติ
+# และส่งปุ่ม "คลิกเพื่อปลดล็อก YouTube" ให้แอดมิน กดครั้งเดียวแล้วล็อกอินด้วยบัญชี Google สำรอง → ใช้ YouTube ได้ถาวร
+# ตัวเลือกด้านล่างมีไว้สำหรับกรณีพิเศษเท่านั้น:
+#   1) OAuth (แนะนำที่สุด) : /boombox oauth ครั้งเดียว ใช้บัญชี Google สำรอง (อย่าใช้บัญชีหลัก) มีผลทันที
 #   2) poToken             : ใส่ po-token + visitor-data (สร้างได้จากเครื่องมือ youtube-trusted-session-generator)
 #   3) proxy               : ส่ง traffic YouTube ผ่าน proxy แบบ residential
 #   4) remote-cipher       : ใช้เซิร์ฟเวอร์ yt-cipher ถอดรหัสลายเซ็นเมื่อ YouTube เปลี่ยน player script
@@ -63,6 +64,8 @@ youtube:
   auto-fallback: true
   oauth:
     enabled: false
+    # เมื่อ YouTube บล็อก IP จะส่งปุ่ม "คลิกเพื่อปลดล็อก YouTube" ให้แอดมินที่ออนไลน์ (ไม่เกินทุก 6 ชั่วโมง)
+    auto-prompt: true
     # ถูกเติมให้อัตโนมัติหลังทำ /boombox oauth สำเร็จ (เก็บเป็นความลับ อย่าแชร์ไฟล์นี้)
     refresh-token: ""
   po-token: ""

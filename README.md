@@ -55,16 +55,14 @@
 
 ---
 
-## ▶️ ทำให้ YouTube ใช้งานได้บนโฮสต์เช่า
-YouTube บล็อก IP ของโฮสต์เช่า/datacenter จำนวนมาก (log จะขึ้น `Sign in to confirm you're not a bot` หรือ `This video requires login`)
-ปัญหานี้อยู่ที่ IP ของเซิร์ฟเวอร์ ไม่ใช่ตัวปลั๊กอิน จึง **ไม่มีวิธีไหนรับประกันได้ 100%** แต่ทำตามลำดับนี้จะใช้ได้แทบทุกกรณี:
+## ▶️ YouTube บนโฮสต์เช่า (ไม่ต้องตั้งค่า)
+YouTube มักบล็อก IP ของโฮสต์เช่า/datacenter ปลั๊กอินจัดการให้อัตโนมัติ ผู้เล่นใช้ `/play` ได้ตามปกติ:
 
-1. **OAuth (แนะนำ):** พิมพ์ `/boombox oauth` → เปิดลิงก์ → ใส่รหัส → ล็อกอินด้วย **บัญชี Google สำรอง** (อย่าใช้บัญชีหลัก) แล้วรีสตาร์ทเซิร์ฟเวอร์หนึ่งครั้ง
-2. **poToken:** ใส่ `youtube.po-token` และ `youtube.visitor-data` ใน `config.yml`
-3. **Proxy:** ใส่ `youtube.proxy: "http://user:pass@host:port"` (ควรเป็น residential proxy)
-4. **Remote cipher:** ถ้า log แจ้งว่าถอดรหัสลายเซ็นไม่ได้ ให้รันเซิร์ฟเวอร์ yt-cipher แล้วใส่ `youtube.remote-cipher.url`
+- **เล่นต่อไม่สะดุด:** ถ้า YouTube เล่นเพลงไหนไม่ได้ ระบบหาเพลงเดียวกันจาก SoundCloud มาเล่นแทนทันที
+- **ไม่รอนาน:** เมื่อรู้ว่าถูกบล็อก ระบบจำไว้ 20 นาที เพลง YouTube ถัดไปจะไปที่ SoundCloud เลย แล้วค่อยลอง YouTube ใหม่เอง
+- **ปลดล็อกถาวรในคลิกเดียว:** แอดมินที่ออนไลน์จะได้ปุ่ม **[คลิกที่นี่เพื่อปลดล็อก YouTube]** → กด → เปิดลิงก์ → ใส่รหัส → ล็อกอินด้วย **บัญชี Google สำรอง** (อย่าใช้บัญชีหลัก) มีผลทันที ไม่ต้องรีสตาร์ท (หรือพิมพ์ `/boombox oauth` เองก็ได้)
 
-ถ้ายังโหลดไม่ได้ ระบบจะค้นหาเพลงเดิมใน SoundCloud ให้อัตโนมัติ (`youtube.auto-fallback`)
+ตัวเลือกขั้นสูงใน `config.yml` (ส่วนใหญ่ไม่จำเป็น): `youtube.po-token` + `youtube.visitor-data`, `youtube.proxy`, `youtube.remote-cipher.url`
 
 ---
 
