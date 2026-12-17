@@ -4,8 +4,9 @@ import com.hana.boombox.HanaBoombox;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public class BoomboxConfig {
 
@@ -46,7 +47,17 @@ public class BoomboxConfig {
     private String youtubeProxy;
     private boolean directUrlEnabled;
 
-    private final Map<String, String> messages = new HashMap<>();
+    private String defaultLanguage;
+    private boolean detectClientLanguage;
+    private boolean bossBarEnabled;
+    private boolean lyricsEnabled;
+    private boolean particlesEnabled;
+    private int maxTrackMinutes;
+    private int maxPlaylists;
+    private int maxPlaylistSize;
+    private int playCooldownSeconds;
+    private List<String> disabledWorlds = List.of();
+    private boolean worldGuardEnabled;
 
     public BoomboxConfig(HanaBoombox plugin) {
         this.plugin = plugin;
@@ -103,41 +114,22 @@ public class BoomboxConfig {
         this.youtubeProxy = config.getString("youtube.proxy", "").trim();
         this.directUrlEnabled = config.getBoolean("sources.direct-url", false);
 
-        messages.clear();
-        if (config.isConfigurationSection("messages")) {
-            for (String key : config.getConfigurationSection("messages").getKeys(false)) {
-                if (config.isString("messages." + key)) {
-                    messages.put(key, colorize(config.getString("messages." + key)));
-                }
-            }
-        }
-    }
+        this.defaultLanguage = config.getString("language.default", "th");
+        this.detectClientLanguage = config.getBoolean("language.detect-client", true);
 
-    public String getMessage(String key, Map<String, String> placeholders) {
-        if ("prefix".equalsIgnoreCase(key)) {
-            return messages.getOrDefault("prefix", "§8[§dBoombox§8] §r");
-        }
-        // ค่าเริ่มต้นสำหรับข้อความที่เพิ่มใหม่ใน version นี้ (เผื่อ config.yml เดิมยังไม่มี key)
-        String defaultMessage = "youtube-fallback".equalsIgnoreCase(key)
-                ? "§7โหลดไม่ได้ → หาแหล่งอื่นแทน"
-                : key;
-        String msg = messages.getOrDefault(key, defaultMessage);
-        String prefix = messages.getOrDefault("prefix", "§8[§dBoombox§8] §r");
+        this.bossBarEnabled = config.getBoolean("display.bossbar", true);
+        this.lyricsEnabled = config.getBoolean("display.lyrics", true);
+        this.particlesEnabled = config.getBoolean("display.particles", true);
 
-        if (placeholders != null) {
-            for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-                msg = msg.replace("{" + entry.getKey() + "}", entry.getValue());
-            }
-        }
-        return prefix + msg;
-    }
+        this.maxTrackMinutes = Math.max(0, config.getInt("limits.max-track-minutes", 0));
+        this.maxPlaylists = Math.max(0, config.getInt("limits.max-playlists", 10));
+        this.maxPlaylistSize = Math.max(1, config.getInt("limits.max-playlist-size", 100));
+        this.playCooldownSeconds = Math.max(0, config.getInt("limits.play-cooldown-seconds", 2));
 
-    public String getPrefix() {
-        return messages.getOrDefault("prefix", "§8[§dBoombox§8] §r");
-    }
-
-    public String getRawMessage(String path) {
-        return colorize(plugin.getConfig().getString(path, path));
+        List<String> worlds = new ArrayList<>();
+        for (String w : config.getStringList("zones.disabled-worlds")) worlds.add(w.toLowerCase(Locale.ROOT));
+        this.disabledWorlds = List.copyOf(worlds);
+        this.worldGuardEnabled = config.getBoolean("zones.worldguard", true);
     }
 
     private String colorize(String text) {
@@ -276,4 +268,17 @@ public class BoomboxConfig {
     public boolean isYoutubeOauthAutoPrompt() {
         return youtubeOauthAutoPrompt;
     }
+
+    public String getDefaultLanguage() { return defaultLanguage; }
+    public boolean isDetectClientLanguage() { return detectClientLanguage; }
+    public boolean isBossBarEnabled() { return bossBarEnabled; }
+    public boolean isLyricsEnabled() { return lyricsEnabled; }
+    public boolean isParticlesEnabled() { return particlesEnabled; }
+    /** ความยาวเพลงสูงสุด (นาที) 0 = ไม่จำกัด แทนที่ได้ด้วย permission hanaboombox.limit.duration.N */
+    public int getMaxTrackMinutes() { return maxTrackMinutes; }
+    public int getMaxPlaylists() { return maxPlaylists; }
+    public int getMaxPlaylistSize() { return maxPlaylistSize; }
+    public int getPlayCooldownSeconds() { return playCooldownSeconds; }
+    public boolean isWorldDisabled(String world) { return world != null && disabledWorlds.contains(world.toLowerCase(Locale.ROOT)); }
+    public boolean isWorldGuardEnabled() { return worldGuardEnabled; }
 }

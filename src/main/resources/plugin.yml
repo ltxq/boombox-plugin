@@ -1,99 +1,124 @@
-name: HanaBoombox
+name: Boombox
 version: '${project.version}'
 main: com.hana.boombox.HanaBoombox
 api-version: '1.21'
+folia-supported: true
 author: Hana
-description: Minecraft Boombox 1.21.11 with 3D Spatial Audio and Web Stream Support
-softdepend: [voicechat]
+description: Personal 3D boombox music for Simple Voice Chat
+softdepend: [voicechat, PlaceholderAPI, WorldGuard]
 libraries:
   - dev.arbjerg:lavaplayer:2.2.7
 
+# สิทธิ์ของแต่ละคำสั่งตรวจในปลั๊กอิน เพื่อแสดงข้อความตามภาษาของผู้เล่น
 commands:
   play:
-    description: Play music from URL or add to playlist queue
+    description: Play a track or add it to your queue
     aliases: [p, bp]
-    usage: /play <url>
-    permission: hanaboombox.play
+    usage: /play <song|link>
   stopsong:
-    description: Stop current playing music
+    description: Stop playback and clear the queue
     aliases: [ss, st, ssong, stopmusic, sstop]
     usage: /stopsong
-    permission: hanaboombox.stop
-  distancesong:
-    description: Adjust boombox hearing distance (personal setting)
-    aliases: [dsong, ds, distsong, dist, distance, radius, rad]
-    usage: /distancesong <ระยะ|private>
-    permission: hanaboombox.distancesong
   pause:
-    description: Toggle pause and resume
-    aliases: [pu]
+    description: Pause or resume playback
+    aliases: [pu, resume]
     usage: /pause
-    permission: hanaboombox.pause
-  boomboxinfo:
-    description: View supported music sources and author info
-    aliases: [bbinfo, boombox, bb]
-    usage: /boomboxinfo
-    permission: hanaboombox.info
-  queue:
-    description: View current playlist queue
-    aliases: [q]
-    usage: /queue
-    permission: hanaboombox.queue
-  shuffle:
-    description: Shuffle the songs waiting in your queue
-    aliases: [sh, mix]
-    usage: /shuffle
-    permission: hanaboombox.shuffle
   skip:
-    description: Skip to next song in playlist
+    description: Skip to the next track
     aliases: [next]
     usage: /skip
-    permission: hanaboombox.skip
+  queue:
+    description: Show your queue
+    aliases: [q]
+    usage: /queue
+  shuffle:
+    description: Shuffle your queue
+    aliases: [sh, mix]
+    usage: /shuffle
   loop:
-    description: Toggle loop mode (off, song, all)
+    description: Change loop mode
     aliases: [lp, looping, lloop]
-    usage: /loop [off|song|all]
-    permission: hanaboombox.loop
+    usage: /loop [off|track|queue]
   volume:
-    description: Set boombox volume (1-100)
+    description: Set your boombox volume
     aliases: [vol]
     usage: /volume <1-100>
-    permission: hanaboombox.volume
+  distancesong:
+    description: Set your boombox hearing range
+    aliases: [dsong, ds, distsong, dist, distance, radius, rad]
+    usage: /distancesong <range|private>
+  nowplaying:
+    description: Show the current track
+    aliases: [np, song]
+    usage: /nowplaying
+  seek:
+    description: Jump to a position in the current track
+    aliases: [jump]
+    usage: /seek <1:30|+10|-10>
+  bsearch:
+    description: Search and pick a track
+    aliases: [bbsearch, songsearch, ssearch]
+    usage: /bsearch <query>
+  bbmute:
+    description: Mute other players' music for yourself
+    aliases: [boomboxmute, mutemusic]
+    usage: /bbmute <player|all>
+  lyrics:
+    description: Toggle synced lyrics
+    aliases: [lyric, ly]
+    usage: /lyrics
+  playlist:
+    description: Save and load personal playlists
+    aliases: [pl, playlists]
+    usage: /playlist [list|save|load|delete] [name]
+  boomboxinfo:
+    description: Open the boombox menu and help
+    aliases: [bbinfo, boombox, bb]
+    usage: /boombox [help|lang|status|reload|oauth]
   bblock:
-    description: Toggle boombox playback for non-admin players
+    description: Enable or disable music for regular players
     aliases: [boomboxlock]
-    usage: /bblock [on|off|toggle]
+    usage: /bblock [on|off]
     permission: hanaboombox.admin
 
 permissions:
   hanaboombox.*:
-    description: Full access to all boombox commands
+    description: All Boombox permissions
     default: op
     children:
+      hanaboombox.user: true
       hanaboombox.admin: true
-      hanaboombox.play: true
-      hanaboombox.stop: true
-      hanaboombox.distancesong: true
-      hanaboombox.distance: true
-      hanaboombox.pause: true
-      hanaboombox.info: true
-      hanaboombox.queue: true
-      hanaboombox.skip: true
-      hanaboombox.shuffle: true
-      hanaboombox.loop: true
-      hanaboombox.volume: true
+      hanaboombox.bypass.zones: true
+      hanaboombox.bypass.cooldown: true
+      hanaboombox.limit.radius.unlimited: true
+      hanaboombox.limit.queue.unlimited: true
+      hanaboombox.limit.duration.unlimited: true
   hanaboombox.user:
     description: Standard player access
     default: true
     children:
       hanaboombox.play: true
       hanaboombox.stop: true
-      hanaboombox.distancesong: true
-      hanaboombox.distance: true
       hanaboombox.pause: true
-      hanaboombox.info: true
-      hanaboombox.queue: true
       hanaboombox.skip: true
+      hanaboombox.queue: true
       hanaboombox.shuffle: true
       hanaboombox.loop: true
       hanaboombox.volume: true
+      hanaboombox.distance: true
+      hanaboombox.nowplaying: true
+      hanaboombox.seek: true
+      hanaboombox.search: true
+      hanaboombox.mute: true
+      hanaboombox.lyrics: true
+      hanaboombox.playlist: true
+      hanaboombox.gui: true
+  hanaboombox.admin:
+    description: Status, reload, YouTube unlock and global lock
+    default: op
+  hanaboombox.bypass.zones:
+    description: Play music in disabled worlds and WorldGuard regions
+    default: op
+  hanaboombox.bypass.cooldown:
+    description: Ignore the /play cooldown
+    default: op

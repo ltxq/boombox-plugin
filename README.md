@@ -1,57 +1,109 @@
-# HanaBoombox 1.21.11
+# Boombox 1.21.11
 
-ปลั๊กอิน Minecraft Boombox สำหรับ **Paper / Purpur 1.21.11** (Java 21)
-รองรับระบบเสียง 3 มิติติดตัวผู้เล่น (3D Spatial Audio) ผ่าน **Simple Voice Chat** ผู้เล่นปรับระยะได้ยินของตัวเองได้ (ค่าเริ่มต้น 10 บล็อก สูงสุดตาม `max-radius` ใน config) และรองรับการดึงเพลงสดจาก YouTube, SoundCloud และ Spotify พร้อมระบบ Playlist เต็มรูปแบบ
+[![Build](https://github.com/ltxq/boombox-plugin/actions/workflows/build.yml/badge.svg)](https://github.com/ltxq/boombox-plugin/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+**ไทย** · [English](README.en.md) · [ดาวน์โหลด](https://github.com/ltxq/boombox-plugin/releases) · [Changelog](CHANGELOG.md)
 
-## ✨ คุณสมบัติเด่น (Features)
-- 🎧 **เสียง 3D ติดตัวผู้เล่น:** เสียงเพลงจะเล่นลอยตามตัวผู้เล่นแบบสมจริง เมื่อเดินไปไหนเพลงจะตามไปด้วย
-- 🔊 **ปรับระยะได้ยินรายคน:** `/ds <ระยะ>` หรือ `/ds private` ฟังคนเดียว (ค่าเริ่มต้น/ต่ำสุด/สูงสุดตั้งใน `config.yml`)
-- 🎙️ **พูดไมค์ไปพร้อมกับเปิดเพลงได้:** ระบบแยกช่องสัญญาณไมโครโฟนกับเสียงเพลงออกจากกัน คนรอบข้างได้ยินทั้ง 2 อย่างพร้อมกัน
-- 📉 **ระบบ Audio Ducking:** ลดเสียงเพลงลงอัตโนมัติขณะที่เจ้าของกำลังพูดไมค์ เพื่อไม่ให้เสียงดนตรีกลบเสียงพูด
-- 🌐 **รองรับหลายแพลตฟอร์มอย่างครอบคลุม:**
-  - YouTube (เพลงเดี่ยว / Playlist)
-  - SoundCloud (เพลงเดี่ยว / Sets และ Short Link `on.soundcloud.com`, `soundcloud.app.goo.gl`)
-  - Spotify (Metadata Matching และ Short Link `spotify.link`)
-  - **Apple Music:** `music.apple.com/...` (ถอด Metadata เพลงอัตโนมัติ)
-  - **Bandcamp:** `<artist>.bandcamp.com/...` (สตรีมเพลงอินดี้และเกม OST ตรง)
-  - **Deezer:** `deezer.com/track/...` (ดึงข้อมูลผ่าน Deezer API)
-  - **Bilibili:** `bilibili.com/video/BV...` (เพลงอนิเมะและ VTuber Cover)
-  - **NicoNico Douga:** `nicovideo.jp/watch/sm...` (เพลง Vocaloid และเพลงญี่ปุ่น)
-- 📑 **ระบบ Playlist & Queue:** มีคิวเพลง, เล่นต่อเนื่องอัตโนมัติ, ข้ามเพลง, วนซ้ำ (Loop), สลับเพลง (Shuffle)
+> [!NOTE]
+> เวอร์ชัน 1.0.0 เป็น pre-release: ผ่าน build และ unit test แล้ว แต่ฟีเจอร์ชุดล่าสุดยังไม่ได้ทดสอบครบบนเซิร์ฟเวอร์จริง และการรองรับ Folia ยังเป็นขั้นทดลอง
+
+ปลั๊กอินเล่นเพลงสำหรับ **Paper / Purpur / Folia 1.21.11** (Java 21) เสียงเพลงเป็นเสียง 3 มิติติดตัวผู้เล่นผ่าน **Simple Voice Chat**
+รองรับ YouTube, SoundCloud, Spotify, Apple Music, Bandcamp, Deezer, Bilibili และ NicoNico พร้อมข้อความ 3 ภาษา (ไทย / English / 日本語)
 
 ---
 
-## 🛠️ ความต้องการของระบบ (Requirements)
-1. **Server Software:** Paper 1.21.11 หรือ Purpur 1.21.11 (Java 21)
-2. **Server Dependency Plugin:** [Simple Voice Chat (Paper)](https://modrinth.com/plugin/simple-voice-chat)
-3. **Client:** ผู้เล่นต้องติดตั้งม็อด Simple Voice Chat (Fabric / NeoForge / Forge) ในตัวเกม
+## ✨ คุณสมบัติ
+
+**การเล่นเพลง**
+- 🎧 เสียง 3 มิติติดตัวผู้เล่น ปรับระยะได้ยินรายคน หรือโหมดส่วนตัว (`/ds private`)
+- 📑 คิว, เล่นต่อเนื่อง, ข้าม, วนซ้ำ, สลับลำดับ, เลื่อนตำแหน่ง (`/seek`)
+- 🔎 ค้นหาแล้วคลิกเลือกเพลงจากผลลัพธ์ 5 อันดับ (`/bsearch`)
+- 💾 บันทึกและเรียกเพลย์ลิสต์ส่วนตัว (`/playlist`)
+
+**การแสดงผล**
+- 🎛️ เมนูควบคุม (`/boombox`) ปรับเพลง เสียง ระยะ และค่าส่วนตัวได้ในที่เดียว
+- 📊 แถบ BossBar แสดงชื่อเพลงและความคืบหน้า
+- 🎤 เนื้อเพลงแบบซิงก์เวลา (LRCLIB ไม่ต้องใช้ API key) แสดงบน action bar ให้ผู้ฟังรอบตัว
+- 🎵 อนุภาคโน้ตเพลงเต้นตามความดังของเพลง และชื่อเพลงลอยเหนือหัว
+
+**ลดปัญหาเสียงรบกวน**
+- 🔇 ผู้ฟังปิดเสียงเพลงของผู้เล่นอื่นได้เฉพาะตัวเอง (`/bbmute <ผู้เล่น|all>`)
+- 🎚️ หมวดเสียง "Boombox" ในเมนู Simple Voice Chat ให้ผู้ฟังปรับความดังเพลงทั้งหมดได้เอง
+- 🏷️ จำกัดระยะ / ความยาวคิว / ความยาวเพลงตามแรงก์ด้วย permission
+- 🗺️ ห้ามเปิดเพลงในบางโลก หรือในบาง region ด้วย flag ของ WorldGuard
+- ⏱️ คูลดาวน์คำสั่ง `/play`
+
+**ผู้ดูแลระบบ**
+- 🩺 `/boombox status` ดูสถานะ YouTube, Voice Chat, จำนวนผู้เล่นที่เปิดเพลง และการเชื่อมต่อปลั๊กอินอื่น
+- 🌐 ข้อความทั้งหมดแก้ไขได้ใน `lang/th.yml`, `lang/en.yml`, `lang/ja.yml` (รูปแบบ MiniMessage)
+- 🧩 รองรับ Folia, PlaceholderAPI และ WorldGuard (ไม่บังคับติดตั้ง)
+- 🛡️ กันเผลอพิมพ์ `/stop` แล้วปิดเซิร์ฟเวอร์
 
 ---
 
-## 📋 คำสั่งและการใช้งาน (Commands)
+## 🛠️ ความต้องการของระบบ
+1. **เซิร์ฟเวอร์:** Paper, Purpur หรือ Folia 1.21.11 (Java 21)
+2. **ปลั๊กอินที่ต้องมี:** [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)
+3. **ผู้เล่น:** ติดตั้งม็อด Simple Voice Chat ในตัวเกม
+4. **ไม่บังคับ:** PlaceholderAPI, WorldGuard
+
+---
+
+## 📋 คำสั่ง
 
 | คำสั่ง | คำสั่งย่อ | คำอธิบาย |
 | :--- | :--- | :--- |
-| `/play <url หรือชื่อเพลง>` | `/p`, `/bp` | เล่นเพลงทันที หรือเพิ่มเข้าคิวหากมีเพลงเล่นอยู่ (พิมพ์ชื่อเพลงจะค้นหาให้อัตโนมัติ) |
+| `/boombox` | `/bb` | เปิดเมนูควบคุม (`/boombox help` ดูคำสั่งทั้งหมด) |
+| `/play <ชื่อเพลง\|ลิงก์>` | `/p` | เล่นเพลง หรือเพิ่มเข้าคิวถ้ามีเพลงเล่นอยู่ |
+| `/bsearch <คำค้น>` | `/ssearch` | ค้นหาและคลิกเลือกเพลง |
 | `/stopsong` | `/ss` | หยุดเพลงและล้างคิว |
 | `/pause` | `/pu` | หยุดชั่วคราว / เล่นต่อ |
-| `/queue` | `/q` | ดูคิวเพลงและโหมดวนซ้ำ |
-| `/skip` | `/next` | ข้ามไปเพลงถัดไป (ใช้ได้แม้เปิดวนเพลงเดียว) |
-| `/shuffle` | `/sh`, `/mix` | สลับลำดับเพลงในคิว |
-| `/loop [off\|song\|all]` | `/lp` | ตั้งค่าการวนซ้ำ (ปิด / เพลงเดียว / ทั้งคิว) |
-| `/volume <1-100>` | `/vol` | ปรับความดังเสียง |
-| `/distancesong <ระยะ\|private>` | `/ds`, `/radius` | ปรับระยะได้ยินส่วนตัว (ปรับได้ตอนไม่มีเพลงเล่นอยู่) |
-| `/boombox` | `/bbinfo`, `/bb` | ดูข้อมูลปลั๊กอิน และใช้คำสั่งย่อยแทนได้ เช่น `/boombox skip` |
+| `/skip` | `/next` | ข้ามไปเพลงถัดไป |
+| `/nowplaying` | `/np` | ดูเพลงที่กำลังเล่น |
+| `/seek <เวลา>` | | ไปที่เวลาที่กำหนด เช่น `1:30`, `+10`, `-10` |
+| `/queue` | `/q` | ดูคิวเพลง |
+| `/shuffle` | `/sh` | สลับลำดับคิว |
+| `/loop [off\|track\|queue]` | `/lp` | โหมดวนซ้ำ |
+| `/volume <1-100>` | `/vol` | ระดับเสียง (จำไว้ข้ามการเข้าเกม) |
+| `/distancesong <ระยะ\|private>` | `/ds` | ระยะได้ยิน (ปรับได้เมื่อไม่มีเพลงเล่นอยู่) |
+| `/playlist [list\|save\|load\|delete] [ชื่อ]` | `/pl` | เพลย์ลิสต์ส่วนตัว |
+| `/bbmute [ผู้เล่น\|all]` | | ปิด/เปิดเสียงเพลงของผู้เล่นอื่น เฉพาะที่ตัวเองได้ยิน |
+| `/lyrics` | `/ly` | เปิด/ปิดเนื้อเพลง |
+| `/boombox lang <th\|en\|ja\|auto>` | | เปลี่ยนภาษาของตัวเอง |
 
-**คำสั่งแอดมิน** (สิทธิ์ `hanaboombox.admin`)
+**คำสั่งผู้ดูแล** (สิทธิ์ `hanaboombox.admin`)
 
 | คำสั่ง | คำอธิบาย |
 | :--- | :--- |
-| `/boombox oauth` | ล็อกอิน YouTube ด้วยบัญชี Google สำรอง เพื่อปลดบล็อก YouTube บนโฮสต์เช่า |
-| `/boombox reload` | โหลด `config.yml` ใหม่ (การตั้งค่า YouTube/แหล่งเพลงต้องรีสตาร์ทเซิร์ฟเวอร์) |
-| `/bblock [on\|off\|toggle]` | เปิด/ปิดระบบเพลงสำหรับผู้เล่นทั่วไป (ปิดแล้วเฉพาะแอดมินเปิดเพลงได้) |
+| `/boombox status` | สถานะระบบ |
+| `/boombox reload` | โหลด `config.yml` และไฟล์ภาษาใหม่ (การตั้งค่าแหล่งเพลง/YouTube ต้องรีสตาร์ท) |
+| `/boombox oauth` | ปลดล็อก YouTube ด้วยบัญชี Google สำรอง |
+| `/bblock [on\|off]` | เปิด/ปิดระบบเพลงสำหรับผู้เล่นทั่วไป |
+
+---
+
+## 🔐 Permission
+
+| Permission | ค่าเริ่มต้น | คำอธิบาย |
+| :--- | :--- | :--- |
+| `hanaboombox.user` | ทุกคน | คำสั่งผู้เล่นทั้งหมด (แยกย่อยได้ เช่น `hanaboombox.play`, `hanaboombox.search`, `hanaboombox.mute`, `hanaboombox.gui`) |
+| `hanaboombox.admin` | OP | คำสั่งผู้ดูแล |
+| `hanaboombox.bypass.zones` | OP | เปิดเพลงในโลก/region ที่ห้ามได้ |
+| `hanaboombox.bypass.cooldown` | OP | ไม่ติดคูลดาวน์ `/play` |
+| `hanaboombox.limit.radius.<บล็อก>` | - | ระยะได้ยินสูงสุด (ไม่เกิน `audio.max-radius`) |
+| `hanaboombox.limit.queue.<จำนวน>` | - | จำนวนเพลงในคิวสูงสุด |
+| `hanaboombox.limit.duration.<นาที>` | - | ความยาวเพลงสูงสุด |
+
+ค่า `limit` ใช้ค่ามากที่สุดที่ผู้เล่นมี และใส่ `unlimited` แทนตัวเลขได้ เช่น ให้ VIP ใช้ระยะ 50 บล็อกด้วย `hanaboombox.limit.radius.50`
+
+## 🧩 การเชื่อมต่อปลั๊กอินอื่น
+
+**WorldGuard:** flag `boombox` (ค่าเริ่มต้น allow) เช่น `/rg flag spawn boombox deny` เพื่อห้ามเปิดเพลงใน spawn ถ้าผู้เล่นเดินเข้า region ที่ห้ามขณะเปิดเพลงอยู่ เพลงจะหยุดอัตโนมัติ
+
+**PlaceholderAPI:** `%boombox_title%`, `%boombox_artist%`, `%boombox_position%`, `%boombox_duration%`, `%boombox_progress%`, `%boombox_playing%`, `%boombox_paused%`, `%boombox_queue%`, `%boombox_radius%`, `%boombox_volume%`, `%boombox_loop%`, `%boombox_url%`, `%boombox_playing_total%`
+
+**ภาษา:** ตั้งภาษาเริ่มต้นที่ `language.default` และเปิด `language.detect-client` เพื่อใช้ภาษาตามเกมของผู้เล่นโดยอัตโนมัติ ผู้เล่นเลือกเองได้ด้วย `/boombox lang`
 
 ---
 
@@ -68,8 +120,8 @@ YouTube มักบล็อก IP ของโฮสต์เช่า/datacen
 
 ## 🚀 วิธีการติดตั้ง (Installation)
 1. ติดตั้งปลั๊กอิน `voicechat-bukkit-*.jar` ลงในโฟลเดอร์ `plugins/` ของเซิร์ฟเวอร์
-2. นำไฟล์ `HanaBoombox-1.0.0.jar` (จากโฟลเดอร์ `target/`) ไปวางในโฟลเดอร์ `plugins/`
-3. สตาร์ตเซิร์ฟเวอร์ ปลั๊กอินจะสร้างไฟล์ `plugins/HanaBoombox/config.yml` อัตโนมัติ
+2. นำไฟล์ `Boombox-1.0.0.jar` (จากโฟลเดอร์ `target/`) ไปวางในโฟลเดอร์ `plugins/`
+3. สตาร์ตเซิร์ฟเวอร์ ปลั๊กอินจะสร้างไฟล์ `plugins/Boombox/config.yml` อัตโนมัติ
 4. เข้าเกมพร้อมเปิดม็อด Simple Voice Chat แล้วเพลิดเพลินกับเสียงเพลงได้ทันที!
 
 ---
@@ -84,4 +136,12 @@ mvn clean package
 ```powershell
 .\build.ps1
 ```
-ผลลัพธ์จะอยู่ที่: `target/HanaBoombox-1.0.0.jar`
+ผลลัพธ์จะอยู่ที่: `target/Boombox-1.0.0.jar`
+
+---
+
+## ⚖️ License
+
+[MIT](LICENSE) ไลบรารีของบุคคลที่สามดูที่ [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+ผู้ดูแลเซิร์ฟเวอร์เป็นผู้รับผิดชอบการใช้งานให้เป็นไปตามข้อกำหนดของแต่ละแพลตฟอร์มและกฎหมายลิขสิทธิ์ โปรเจกต์นี้ไม่มีความเกี่ยวข้องกับ Mojang, Microsoft, YouTube, SoundCloud หรือ Spotify

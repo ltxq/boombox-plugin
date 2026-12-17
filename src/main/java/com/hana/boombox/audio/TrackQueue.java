@@ -10,18 +10,11 @@ import java.util.List;
 public class TrackQueue {
 
     public enum LoopMode {
-        OFF("ปิด"),
-        TRACK("วนซ้ำเพลงเดียว"),
-        PLAYLIST("วนซ้ำทั้ง Playlist");
+        OFF, TRACK, PLAYLIST;
 
-        private final String displayName;
-
-        LoopMode(String displayName) {
-            this.displayName = displayName;
-        }
-
-        public String getDisplayName() {
-            return displayName;
+        /** key ของชื่อโหมดในไฟล์ภาษา */
+        public String langKey() {
+            return "loop.mode." + name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 
@@ -83,6 +76,14 @@ public class TrackQueue {
         return currentTrack;
     }
 
+    /** เพลงปัจจุบันตามด้วยคิว (ใช้บันทึกเป็นเพลย์ลิสต์) */
+    public synchronized List<AudioTrack> snapshot() {
+        List<AudioTrack> list = new ArrayList<>();
+        if (currentTrack != null) list.add(currentTrack);
+        list.addAll(queue);
+        return list;
+    }
+
     public synchronized boolean isEmpty() {
         return queue.isEmpty();
     }
@@ -100,11 +101,11 @@ public class TrackQueue {
         return Collections.unmodifiableList(new ArrayList<>(queue));
     }
 
-    public AudioTrack getCurrentTrack() {
+    public synchronized AudioTrack getCurrentTrack() {
         return currentTrack;
     }
 
-    public void setCurrentTrack(AudioTrack currentTrack) {
+    public synchronized void setCurrentTrack(AudioTrack currentTrack) {
         this.currentTrack = currentTrack;
     }
 

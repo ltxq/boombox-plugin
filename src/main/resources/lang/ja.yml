@@ -1,0 +1,228 @@
+# Boombox - 日本語
+# メッセージ形式: MiniMessage (https://docs.advntr.dev/minimessage/format.html)
+# 編集後は /boombox reload を実行してください。削除したキーはプラグイン既定の文言が使用されます。
+
+prefix: "<dark_gray>[<gradient:#c084fc:#f472b6>Boombox</gradient>]</dark_gray> "
+
+general:
+  player-only: "<red>このコマンドはゲーム内でのみ使用できます。"
+  no-permission: "<red>このコマンドを使用する権限がありません。"
+  unknown-subcommand: "<red>サブコマンド <white><input></white> は存在しません。<gray><white>/boombox help</white> を参照してください。"
+  usage: "<gray>使い方: <white><usage>"
+  reloaded: "<green>設定と言語ファイルを再読み込みしました。"
+  locked: "<red>音楽再生は管理者により一時的に無効化されています。"
+  world-disabled: "<red>このワールドでは音楽を再生できません。"
+  region-disabled: "<red>このエリアでは音楽を再生できません。"
+  cooldown: "<red><white><seconds></white> 秒後に再度お試しください。"
+  voicechat-missing: "<red>音楽を聴くには Simple Voice Chat が必要です。"
+  player-not-found: "<red>プレイヤー <white><player></white> が見つかりません。"
+  "on": "<green>オン"
+  "off": "<red>オフ"
+
+playback:
+  loading: "<gray>読み込み中: <white><query>"
+  short-link: "<gray>短縮リンクを展開しています"
+  resolving: "<gray><white><platform></white> から楽曲情報を取得しています"
+  now-playing: "<green>▶ <white><title></white> <dark_gray>· <gray><radius>"
+  queued: "<aqua>+ <white><title></white> <dark_gray>· <gray>キュー <position> 番目"
+  playlist-queued: "<aqua>+ プレイリスト <white><name></white> を追加しました <gray>(<count> 曲)"
+  queue-full: "<red>キューが上限に達しています (最大 <max> 曲)。"
+  too-long: "<red><white><title></white> は再生可能な長さを超えています (最大 <max> 分)。"
+  stopped: "<gray>再生を停止しました。"
+  paused: "<yellow>⏸ 一時停止"
+  resumed: "<green>▶ 再生を再開"
+  skipped: "<gold>⏭ <white><title>"
+  queue-ended: "<gray>キューの再生が終了しました。"
+  nothing-playing: "<red>再生中の曲はありません。"
+  invalid-url: "<red>このリンクには対応していません。"
+  load-failed: "<red>曲の読み込みに失敗しました: <gray><reason>"
+  no-results: "<red>検索結果が見つかりません。"
+  source-disabled: "<red>ソース <white><source></white> は無効化されています。"
+  track-failed: "<red><white><title></white> を再生できませんでした: <gray><reason>"
+  fallback: "<gray>配信元を利用できないため、代替ソースから再生します。"
+  fallback-not-found: "<red>代替ソースでこの曲が見つかりませんでした。"
+  too-many-failures: "<red><count> 曲連続で再生に失敗したため、再生を停止しました。"
+  stopped-by-admin: "<red>管理者により音楽が無効化されたため、再生を停止しました。"
+  stopped-zone: "<red>このエリアでは音楽を再生できないため、再生を停止しました。"
+
+radius:
+  private: "プライベート"
+  blocks: "<radius> ブロック"
+  current: "<gray>現在の範囲: <white><radius>"
+  range: "<gray>設定可能: <white><min></white>–<white><max></white> ブロック"
+  set: "<green>範囲を <white><radius></white> ブロックに設定しました。"
+  set-private: "<green>プライベートモードに設定しました。<gray>(あなたのみ聴こえます)"
+  private-not-allowed: "<red>このサーバーではプライベートモードは使用できません (最小 <min> ブロック)。"
+  invalid: "<red><white><min></white>–<white><max></white> または <white>private</white> を指定してください。"
+  locked-while-playing: "<red>範囲は再生していない時のみ変更できます。<gray>(/ss で停止)"
+
+seek:
+  done: "<green>⏩ <white><position></white> に移動しました。"
+  invalid: "<red>時間の形式が正しくありません。<gray>(例: 90, 1:30, +10, -10)"
+  not-seekable: "<red>この曲はシークできません。"
+
+nowplaying:
+  lines:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>再生中</gradient> <dark_gray>─────"
+    - "<white><title>"
+    - "<gray><artist>"
+    - "<light_purple><bar></light_purple> <gray><position> / <duration>"
+
+loop:
+  changed: "<aqua>リピート: <white><mode>"
+  mode:
+    "off": "オフ"
+    track: "1曲"
+    playlist: "キュー全体"
+
+shuffle:
+  done: "<light_purple><white><count></white> 曲をシャッフルしました。"
+  too-small: "<red>キューに2曲以上必要です。"
+
+volume:
+  current: "<gray>音量: <white><volume>%"
+  set: "<green>音量を <white><volume>%</white> に設定しました。"
+  invalid: "<red>音量は 1〜100 で指定してください。"
+
+queue:
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>キュー</gradient> <dark_gray>─────"
+  now: "<green>▶ <white><title></white> <gray>[<duration>]"
+  loop: "<gray>リピート: <white><mode>"
+  empty: "<gray>キューは空です。"
+  next: "<gray>次の曲 (<count> 曲)"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>[<duration>]"
+  more: " <gray>ほか <count> 曲"
+
+search:
+  searching: "<gray><white><query></white> を検索しています"
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>検索結果</gradient> <dark_gray>─────"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>· <artist> [<duration>]"
+  hover: "クリックで再生"
+  footer: "<gray>曲名をクリックすると再生します。"
+
+mute:
+  muted: "<gray><white><player></white> の音楽をミュートしました。"
+  unmuted: "<green><white><player></white> の音楽のミュートを解除しました。"
+  muted-all: "<gray>全プレイヤーの音楽をミュートしました。"
+  unmuted-all: "<green>全プレイヤーの音楽のミュートを解除しました。"
+  list: "<gray>ミュート中: <white><players>"
+  list-empty: "<gray>ミュートしているプレイヤーはいません。"
+  self: "<red>自分自身をミュートすることはできません。"
+
+lyrics:
+  enabled: "<green>歌詞表示をオンにしました。"
+  disabled: "<gray>歌詞表示をオフにしました。"
+
+bossbar:
+  title: "<light_purple>♪</light_purple> <white><title></white> <gray><position> / <duration>"
+  paused: "<yellow>⏸</yellow> <white><title></white> <gray>一時停止中"
+  enabled: "<green>再生バーを表示します。"
+  disabled: "<gray>再生バーを非表示にしました。"
+
+playlist:
+  saved: "<green>プレイリスト <white><name></white> を保存しました <gray>(<count> 曲)"
+  loaded: "<green>プレイリスト <white><name></white> を追加しました <gray>(<count> 曲)"
+  deleted: "<gray>プレイリスト <white><name></white> を削除しました。"
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>マイプレイリスト</gradient> <dark_gray>─────"
+  entry: " <white><name></white> <gray>(<count> 曲)"
+  empty: "<gray>保存されたプレイリストはありません。"
+  not-found: "<red>プレイリスト <white><name></white> が見つかりません。"
+  limit: "<red>保存できるプレイリストは最大 <max> 件です。"
+  invalid-name: "<red>プレイリスト名に使用できるのは a-z, 0-9, _, - のみです (32文字以内)。"
+  nothing-to-save: "<red>保存する曲がありません。"
+
+language:
+  set: "<green>言語を <white><language></white> に設定しました。"
+  auto: "<green>ゲームの言語設定を使用します。"
+  invalid: "<red>対応言語: <white>th, en, ja, auto"
+  name:
+    th: "ไทย"
+    en: "English"
+    ja: "日本語"
+
+gui:
+  title: "<dark_gray>Boombox"
+  now-playing: "<white><title>"
+  now-playing-lore:
+    - "<gray><artist>"
+    - "<light_purple><bar>"
+    - "<gray><position> / <duration>"
+  idle: "<gray>再生中の曲はありません"
+  idle-lore:
+    - "<gray><white>/play [曲名またはリンク]</white> で再生"
+  pause: "<yellow>一時停止"
+  resume: "<green>再生"
+  skip: "<gold>スキップ"
+  stop: "<red>停止"
+  shuffle: "<light_purple>キューをシャッフル"
+  loop: "<aqua>リピート: <white><mode>"
+  volume: "<green>音量: <white><volume>%"
+  volume-lore:
+    - "<gray>左クリック: +10%"
+    - "<gray>右クリック: -10%"
+  radius: "<aqua>範囲: <white><radius>"
+  radius-lore:
+    - "<gray>左クリック: +5 ブロック"
+    - "<gray>右クリック: -5 ブロック"
+    - "<dark_gray>再生していない時のみ変更可能"
+  queue: "<white>キュー <gray>(<count>)"
+  lyrics: "<white>歌詞: <state>"
+  bossbar: "<white>再生バー: <state>"
+  mute-all: "<white>他プレイヤーをミュート: <state>"
+  language: "<white>言語: <language>"
+  click-to-toggle: "<gray>クリックで切り替え"
+  close: "<red>閉じる"
+
+admin:
+  locked: "<red>一般プレイヤーの音楽再生を無効にしました。"
+  unlocked: "<green>全プレイヤーの音楽再生を有効にしました。"
+  youtube-blocked: "<yellow>YouTube がこのサーバーの IP を制限しています。代替ソースから再生しています。"
+  youtube-unlock-button: "<green><bold>[YouTube を解除]"
+  youtube-unlock-hover: "予備の Google アカウントで一度だけサインインします"
+  oauth:
+    unavailable: "<red>YouTube OAuth は利用できません。"
+    requesting: "<gray>Google に確認コードを要求しています"
+    failed-code: "<red>確認コードを取得できませんでした。再度お試しください。"
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>YouTube の解除</gradient> <dark_gray>─────"
+    step-1: "<gray>1. <link> を開く"
+    step-2: "<gray>2. コード <code> を入力 <dark_gray>(クリックでコピー)"
+    step-3: "<gray>3. 予備の Google アカウント (メインアカウント以外) でサインインし、許可する"
+    waiting: "<dark_gray>確認を最大 <minutes> 分間待機しています"
+    error: "<red>認証に失敗しました: <gray><reason>"
+    success: "<green>YouTube を解除しました。直ちに反映されます。"
+    timeout: "<red>認証がタイムアウトしました。/boombox oauth を再度実行してください。"
+  status:
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Boombox ステータス</gradient> <dark_gray>─────"
+    version: "<gray>バージョン: <white><version></white> <dark_gray>· <gray>プラットフォーム: <white><platform>"
+    voicechat: "<gray>Simple Voice Chat: <state>"
+    youtube-ok: "<gray>YouTube: <green>利用可能"
+    youtube-blocked: "<gray>YouTube: <yellow>制限中 (代替ソース使用中、<minutes> 分後に再試行)"
+    unblock: "<gray>OAuth: <oauth> <dark_gray>· <gray>poToken: <potoken> <dark_gray>· <gray>Proxy: <proxy>"
+    sessions: "<gray>再生中: <white><playing></white> <dark_gray>/ <gray>セッション: <white><active>"
+    integrations: "<gray>PlaceholderAPI: <papi> <dark_gray>· <gray>WorldGuard: <worldguard>"
+    language: "<gray>既定の言語: <white><language>"
+  stop-guard:
+    stopped-music: "<green>音楽を停止しました。<gray>(音楽の停止は <white>/ss</white> です)"
+    warning: "<red><bold>警告:</bold> <white><command></white> はサーバーを停止するコマンドです。"
+    hint-stop: "<gray>音楽を停止: <white>/ss"
+    hint-shutdown: "<gray>サーバーを停止: <white>/stop confirm"
+
+help:
+  player:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>Boombox</gradient> <gray>v<version> <dark_gray>─────"
+    - "<white>/boombox</white> <gray>操作メニューを開く"
+    - "<white>/play [曲名|リンク]</white> <gray>再生またはキューに追加"
+    - "<white>/bsearch [キーワード]</white> <gray>検索して曲を選択"
+    - "<white>/pause</white> <dark_gray>·</dark_gray> <white>/skip</white> <dark_gray>·</dark_gray> <white>/ss</white> <gray>一時停止・スキップ・停止"
+    - "<white>/np</white> <dark_gray>·</dark_gray> <white>/seek [時間]</white> <gray>再生中の曲・シーク"
+    - "<white>/queue</white> <dark_gray>·</dark_gray> <white>/shuffle</white> <dark_gray>·</dark_gray> <white>/loop</white> <gray>キューの管理"
+    - "<white>/volume [1-100]</white> <dark_gray>·</dark_gray> <white>/ds [範囲|private]</white> <gray>音量・範囲"
+    - "<white>/playlist</white> <gray>プレイリストの保存と読み込み"
+    - "<white>/bbmute [プレイヤー|all]</white> <gray>他プレイヤーの音楽をミュート"
+    - "<white>/lyrics</white> <dark_gray>·</dark_gray> <white>/boombox lang [th|en|ja|auto]</white> <gray>歌詞・言語"
+  admin:
+    - "<dark_gray>───── <red>管理者</red> <dark_gray>─────"
+    - "<white>/boombox status</white> <gray>システムの状態"
+    - "<white>/boombox reload</white> <gray>設定の再読み込み"
+    - "<white>/boombox oauth</white> <gray>YouTube の解除"
+    - "<white>/bblock [on|off]</white> <gray>一般プレイヤーの音楽再生を切り替え"

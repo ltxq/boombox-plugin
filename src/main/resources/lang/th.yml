@@ -1,0 +1,228 @@
+# Boombox - ภาษาไทย
+# รูปแบบข้อความ: MiniMessage (https://docs.advntr.dev/minimessage/format.html)
+# แก้ไขไฟล์นี้แล้วใช้ /boombox reload เพื่อโหลดใหม่ key ที่ลบออกจะใช้ค่าเริ่มต้นของปลั๊กอินแทน
+
+prefix: "<dark_gray>[<gradient:#c084fc:#f472b6>Boombox</gradient>]</dark_gray> "
+
+general:
+  player-only: "<red>คำสั่งนี้ใช้ได้เฉพาะในเกม"
+  no-permission: "<red>คุณไม่มีสิทธิ์ใช้คำสั่งนี้"
+  unknown-subcommand: "<red>ไม่พบคำสั่งย่อย <white><input></white> <gray>· ดูคำสั่งทั้งหมดที่ <white>/boombox help"
+  usage: "<gray>วิธีใช้: <white><usage>"
+  reloaded: "<green>โหลดการตั้งค่าและไฟล์ภาษาใหม่แล้ว"
+  locked: "<red>ระบบเพลงถูกปิดชั่วคราวโดยผู้ดูแล"
+  world-disabled: "<red>ไม่สามารถเปิดเพลงในโลกนี้ได้"
+  region-disabled: "<red>ไม่สามารถเปิดเพลงในพื้นที่นี้ได้"
+  cooldown: "<red>กรุณารอ <white><seconds></white> วินาที"
+  voicechat-missing: "<red>ต้องติดตั้ง Simple Voice Chat จึงจะได้ยินเสียงเพลง"
+  player-not-found: "<red>ไม่พบผู้เล่น <white><player>"
+  "on": "<green>เปิด"
+  "off": "<red>ปิด"
+
+playback:
+  loading: "<gray>กำลังโหลด <white><query>"
+  short-link: "<gray>กำลังแปลงลิงก์ย่อ"
+  resolving: "<gray>กำลังค้นหาข้อมูลจาก <white><platform>"
+  now-playing: "<green>▶ <white><title></white> <dark_gray>· <gray><radius>"
+  queued: "<aqua>+ <white><title></white> <dark_gray>· <gray>ลำดับที่ <position>"
+  playlist-queued: "<aqua>+ เพิ่มเพลย์ลิสต์ <white><name></white> <gray>(<count> เพลง)"
+  queue-full: "<red>คิวเต็มแล้ว (สูงสุด <max> เพลง)"
+  too-long: "<red>เพลง <white><title></white> ยาวเกินกำหนด (สูงสุด <max> นาที)"
+  stopped: "<gray>หยุดเล่นแล้ว"
+  paused: "<yellow>⏸ หยุดชั่วคราว"
+  resumed: "<green>▶ เล่นต่อ"
+  skipped: "<gold>⏭ <white><title>"
+  queue-ended: "<gray>เล่นครบทุกเพลงในคิวแล้ว"
+  nothing-playing: "<red>ไม่มีเพลงที่กำลังเล่น"
+  invalid-url: "<red>ไม่รองรับลิงก์นี้"
+  load-failed: "<red>โหลดเพลงไม่สำเร็จ: <gray><reason>"
+  no-results: "<red>ไม่พบผลการค้นหา"
+  source-disabled: "<red>แหล่งเพลง <white><source></white> ถูกปิดใช้งาน"
+  track-failed: "<red>เล่นเพลง <white><title></white> ไม่สำเร็จ: <gray><reason>"
+  fallback: "<gray>แหล่งต้นทางไม่พร้อมใช้งาน กำลังเล่นจากแหล่งสำรอง"
+  fallback-not-found: "<red>ไม่พบเพลงนี้ในแหล่งสำรอง"
+  too-many-failures: "<red>เล่นไม่สำเร็จติดต่อกัน <count> เพลง หยุดการเล่นแล้ว"
+  stopped-by-admin: "<red>ผู้ดูแลปิดระบบเพลงชั่วคราว การเล่นของคุณถูกหยุด"
+  stopped-zone: "<red>คุณเข้าสู่พื้นที่ที่ไม่อนุญาตให้เปิดเพลง การเล่นถูกหยุด"
+
+radius:
+  private: "ส่วนตัว"
+  blocks: "<radius> บล็อก"
+  current: "<gray>ระยะเสียงปัจจุบัน: <white><radius>"
+  range: "<gray>ปรับได้: <white><min></white>–<white><max></white> บล็อก"
+  set: "<green>ตั้งระยะเสียงเป็น <white><radius></white> บล็อก"
+  set-private: "<green>ตั้งเป็นโหมดส่วนตัว <gray>(ได้ยินเฉพาะคุณ)"
+  private-not-allowed: "<red>เซิร์ฟเวอร์ไม่อนุญาตโหมดส่วนตัว (ขั้นต่ำ <min> บล็อก)"
+  invalid: "<red>ระบุระยะ <white><min></white>–<white><max></white> หรือ <white>private"
+  locked-while-playing: "<red>ปรับระยะได้เมื่อไม่มีเพลงเล่นอยู่ <gray>(หยุดด้วย /ss)"
+
+seek:
+  done: "<green>⏩ ไปที่ <white><position>"
+  invalid: "<red>รูปแบบเวลาไม่ถูกต้อง <gray>(เช่น 90, 1:30, +10, -10)"
+  not-seekable: "<red>เพลงนี้เลื่อนตำแหน่งไม่ได้"
+
+nowplaying:
+  lines:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>กำลังเล่น</gradient> <dark_gray>─────"
+    - "<white><title>"
+    - "<gray><artist>"
+    - "<light_purple><bar></light_purple> <gray><position> / <duration>"
+
+loop:
+  changed: "<aqua>โหมดวนซ้ำ: <white><mode>"
+  mode:
+    "off": "ปิด"
+    track: "เพลงเดียว"
+    playlist: "ทั้งคิว"
+
+shuffle:
+  done: "<light_purple>สลับลำดับ <white><count></white> เพลงแล้ว"
+  too-small: "<red>ต้องมีเพลงในคิวอย่างน้อย 2 เพลง"
+
+volume:
+  current: "<gray>ระดับเสียง: <white><volume>%"
+  set: "<green>ตั้งระดับเสียงเป็น <white><volume>%"
+  invalid: "<red>ระบุระดับเสียง 1–100"
+
+queue:
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>คิวเพลง</gradient> <dark_gray>─────"
+  now: "<green>▶ <white><title></white> <gray>[<duration>]"
+  loop: "<gray>วนซ้ำ: <white><mode>"
+  empty: "<gray>ไม่มีเพลงในคิว"
+  next: "<gray>ถัดไป (<count> เพลง)"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>[<duration>]"
+  more: " <gray>และอีก <count> เพลง"
+
+search:
+  searching: "<gray>กำลังค้นหา <white><query>"
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>ผลการค้นหา</gradient> <dark_gray>─────"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>· <artist> [<duration>]"
+  hover: "คลิกเพื่อเล่นเพลงนี้"
+  footer: "<gray>คลิกที่ชื่อเพลงเพื่อเล่น"
+
+mute:
+  muted: "<gray>ปิดเสียงเพลงของ <white><player></white> แล้ว"
+  unmuted: "<green>เปิดเสียงเพลงของ <white><player></white> แล้ว"
+  muted-all: "<gray>ปิดเสียงเพลงของผู้เล่นทุกคนแล้ว"
+  unmuted-all: "<green>เปิดเสียงเพลงของผู้เล่นทุกคนแล้ว"
+  list: "<gray>กำลังปิดเสียง: <white><players>"
+  list-empty: "<gray>ไม่ได้ปิดเสียงผู้เล่นคนใด"
+  self: "<red>ไม่สามารถปิดเสียงตัวเองได้"
+
+lyrics:
+  enabled: "<green>เปิดการแสดงเนื้อเพลง"
+  disabled: "<gray>ปิดการแสดงเนื้อเพลง"
+
+bossbar:
+  title: "<light_purple>♪</light_purple> <white><title></white> <gray><position> / <duration>"
+  paused: "<yellow>⏸</yellow> <white><title></white> <gray>หยุดชั่วคราว"
+  enabled: "<green>เปิดแถบแสดงเพลง"
+  disabled: "<gray>ปิดแถบแสดงเพลง"
+
+playlist:
+  saved: "<green>บันทึกเพลย์ลิสต์ <white><name></white> <gray>(<count> เพลง)"
+  loaded: "<green>เพิ่มเพลย์ลิสต์ <white><name></white> <gray>(<count> เพลง)"
+  deleted: "<gray>ลบเพลย์ลิสต์ <white><name></white> แล้ว"
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>เพลย์ลิสต์ของคุณ</gradient> <dark_gray>─────"
+  entry: " <white><name></white> <gray>(<count> เพลง)"
+  empty: "<gray>ยังไม่มีเพลย์ลิสต์ที่บันทึกไว้"
+  not-found: "<red>ไม่พบเพลย์ลิสต์ <white><name>"
+  limit: "<red>บันทึกได้สูงสุด <max> เพลย์ลิสต์"
+  invalid-name: "<red>ชื่อเพลย์ลิสต์ใช้ได้เฉพาะ a-z, 0-9, _ และ - (ไม่เกิน 32 ตัวอักษร)"
+  nothing-to-save: "<red>ไม่มีเพลงที่จะบันทึก"
+
+language:
+  set: "<green>ตั้งภาษาเป็น <white><language>"
+  auto: "<green>ใช้ภาษาตามเกมของคุณ"
+  invalid: "<red>ภาษาที่รองรับ: <white>th, en, ja, auto"
+  name:
+    th: "ไทย"
+    en: "English"
+    ja: "日本語"
+
+gui:
+  title: "<dark_gray>Boombox"
+  now-playing: "<white><title>"
+  now-playing-lore:
+    - "<gray><artist>"
+    - "<light_purple><bar>"
+    - "<gray><position> / <duration>"
+  idle: "<gray>ไม่มีเพลงที่กำลังเล่น"
+  idle-lore:
+    - "<gray>ใช้ <white>/play [ชื่อเพลงหรือลิงก์]</white>"
+  pause: "<yellow>หยุดชั่วคราว"
+  resume: "<green>เล่นต่อ"
+  skip: "<gold>ข้ามเพลง"
+  stop: "<red>หยุดเล่น"
+  shuffle: "<light_purple>สลับลำดับคิว"
+  loop: "<aqua>วนซ้ำ: <white><mode>"
+  volume: "<green>ระดับเสียง: <white><volume>%"
+  volume-lore:
+    - "<gray>คลิกซ้าย: +10%"
+    - "<gray>คลิกขวา: -10%"
+  radius: "<aqua>ระยะเสียง: <white><radius>"
+  radius-lore:
+    - "<gray>คลิกซ้าย: +5 บล็อก"
+    - "<gray>คลิกขวา: -5 บล็อก"
+    - "<dark_gray>ปรับได้เมื่อไม่มีเพลงเล่นอยู่"
+  queue: "<white>คิวเพลง <gray>(<count>)"
+  lyrics: "<white>เนื้อเพลง: <state>"
+  bossbar: "<white>แถบแสดงเพลง: <state>"
+  mute-all: "<white>ปิดเสียงผู้เล่นอื่น: <state>"
+  language: "<white>ภาษา: <language>"
+  click-to-toggle: "<gray>คลิกเพื่อเปลี่ยน"
+  close: "<red>ปิด"
+
+admin:
+  locked: "<red>ปิดระบบเพลงสำหรับผู้เล่นทั่วไปแล้ว"
+  unlocked: "<green>เปิดระบบเพลงสำหรับผู้เล่นทุกคนแล้ว"
+  youtube-blocked: "<yellow>YouTube จำกัดการเข้าถึงจาก IP ของเซิร์ฟเวอร์ ระบบกำลังเล่นจากแหล่งสำรองแทน"
+  youtube-unlock-button: "<green><bold>[ปลดล็อก YouTube]"
+  youtube-unlock-hover: "เข้าสู่ระบบด้วยบัญชี Google สำรองครั้งเดียว"
+  oauth:
+    unavailable: "<red>ระบบ OAuth ของ YouTube ไม่พร้อมใช้งาน"
+    requesting: "<gray>กำลังขอรหัสยืนยันจาก Google"
+    failed-code: "<red>ขอรหัสยืนยันไม่สำเร็จ กรุณาลองใหม่"
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>ปลดล็อก YouTube</gradient> <dark_gray>─────"
+    step-1: "<gray>1. เปิด <link>"
+    step-2: "<gray>2. กรอกรหัส <code> <dark_gray>(คลิกเพื่อคัดลอก)"
+    step-3: "<gray>3. เข้าสู่ระบบด้วยบัญชี Google สำรอง (ไม่ควรใช้บัญชีหลัก) แล้วกดอนุญาต"
+    waiting: "<dark_gray>รอการยืนยันภายใน <minutes> นาที"
+    error: "<red>การยืนยันไม่สำเร็จ: <gray><reason>"
+    success: "<green>ปลดล็อก YouTube สำเร็จ มีผลทันที"
+    timeout: "<red>หมดเวลายืนยัน กรุณาใช้ /boombox oauth อีกครั้ง"
+  status:
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>สถานะ Boombox</gradient> <dark_gray>─────"
+    version: "<gray>เวอร์ชัน: <white><version></white> <dark_gray>· <gray>แพลตฟอร์ม: <white><platform>"
+    voicechat: "<gray>Simple Voice Chat: <state>"
+    youtube-ok: "<gray>YouTube: <green>ใช้งานได้"
+    youtube-blocked: "<gray>YouTube: <yellow>ถูกจำกัด (ใช้แหล่งสำรอง อีก <minutes> นาทีจะลองใหม่)"
+    unblock: "<gray>OAuth: <oauth> <dark_gray>· <gray>poToken: <potoken> <dark_gray>· <gray>Proxy: <proxy>"
+    sessions: "<gray>ผู้เล่นที่เปิดเพลง: <white><playing></white> <dark_gray>/ <gray>เซสชันทั้งหมด: <white><active>"
+    integrations: "<gray>PlaceholderAPI: <papi> <dark_gray>· <gray>WorldGuard: <worldguard>"
+    language: "<gray>ภาษาเริ่มต้น: <white><language>"
+  stop-guard:
+    stopped-music: "<green>หยุดเพลงให้แล้ว <gray>(คำสั่งหยุดเพลงคือ <white>/ss</white>)"
+    warning: "<red><bold>คำเตือน:</bold> <white><command></white> คือคำสั่งปิดเซิร์ฟเวอร์"
+    hint-stop: "<gray>หยุดเพลง: <white>/ss"
+    hint-shutdown: "<gray>ปิดเซิร์ฟเวอร์: <white>/stop confirm"
+
+help:
+  player:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>Boombox</gradient> <gray>v<version> <dark_gray>─────"
+    - "<white>/boombox</white> <gray>เปิดเมนูควบคุม"
+    - "<white>/play [ชื่อเพลง|ลิงก์]</white> <gray>เล่นเพลงหรือเพิ่มเข้าคิว"
+    - "<white>/bsearch [คำค้น]</white> <gray>ค้นหาและเลือกเพลง"
+    - "<white>/pause</white> <dark_gray>·</dark_gray> <white>/skip</white> <dark_gray>·</dark_gray> <white>/ss</white> <gray>หยุดชั่วคราว ข้าม หยุด"
+    - "<white>/np</white> <dark_gray>·</dark_gray> <white>/seek [เวลา]</white> <gray>ดูเพลงปัจจุบัน เลื่อนตำแหน่ง"
+    - "<white>/queue</white> <dark_gray>·</dark_gray> <white>/shuffle</white> <dark_gray>·</dark_gray> <white>/loop</white> <gray>จัดการคิว"
+    - "<white>/volume [1-100]</white> <dark_gray>·</dark_gray> <white>/ds [ระยะ|private]</white> <gray>ระดับเสียง ระยะเสียง"
+    - "<white>/playlist</white> <gray>บันทึกและเรียกเพลย์ลิสต์"
+    - "<white>/bbmute [ผู้เล่น|all]</white> <gray>ปิดเสียงเพลงของผู้เล่นอื่น"
+    - "<white>/lyrics</white> <dark_gray>·</dark_gray> <white>/boombox lang [th|en|ja|auto]</white> <gray>เนื้อเพลง ภาษา"
+  admin:
+    - "<dark_gray>───── <red>คำสั่งผู้ดูแล</red> <dark_gray>─────"
+    - "<white>/boombox status</white> <gray>สถานะระบบ"
+    - "<white>/boombox reload</white> <gray>โหลดการตั้งค่าใหม่"
+    - "<white>/boombox oauth</white> <gray>ปลดล็อก YouTube"
+    - "<white>/bblock [on|off]</white> <gray>เปิด/ปิดระบบเพลงสำหรับผู้เล่นทั่วไป"

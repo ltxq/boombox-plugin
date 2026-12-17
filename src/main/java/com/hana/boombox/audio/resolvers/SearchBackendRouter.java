@@ -29,4 +29,11 @@ public final class SearchBackendRouter {
         if (youtubeEnabled) return query;
         return soundcloudEnabled ? "scsearch:" + text : null;
     }
+
+    /** คำนำหน้าการค้นหาตามแหล่งที่ใช้ได้ (YouTube ก่อน) หรือ null ถ้าใช้ไม่ได้ทั้งคู่ */
+    public static String searchPrefix(boolean youtubeUsable, boolean soundcloudEnabled) {
+        if (youtubeUsable) return "ytsearch:";
+        if (soundcloudEnabled) return "scsearch:";
+        return null;
+    }
 }

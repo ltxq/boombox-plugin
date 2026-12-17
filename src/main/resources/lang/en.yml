@@ -1,0 +1,228 @@
+# Boombox - English
+# Message format: MiniMessage (https://docs.advntr.dev/minimessage/format.html)
+# Run /boombox reload after editing. Removed keys fall back to the built-in defaults.
+
+prefix: "<dark_gray>[<gradient:#c084fc:#f472b6>Boombox</gradient>]</dark_gray> "
+
+general:
+  player-only: "<red>This command can only be used in-game."
+  no-permission: "<red>You do not have permission to use this command."
+  unknown-subcommand: "<red>Unknown subcommand <white><input></white>. <gray>See <white>/boombox help"
+  usage: "<gray>Usage: <white><usage>"
+  reloaded: "<green>Configuration and language files reloaded."
+  locked: "<red>Music playback is temporarily disabled by an administrator."
+  world-disabled: "<red>Music cannot be played in this world."
+  region-disabled: "<red>Music cannot be played in this area."
+  cooldown: "<red>Please wait <white><seconds></white> seconds."
+  voicechat-missing: "<red>Simple Voice Chat is required to hear music."
+  player-not-found: "<red>Player <white><player></white> not found."
+  "on": "<green>On"
+  "off": "<red>Off"
+
+playback:
+  loading: "<gray>Loading <white><query>"
+  short-link: "<gray>Expanding short link"
+  resolving: "<gray>Fetching track info from <white><platform>"
+  now-playing: "<green>▶ <white><title></white> <dark_gray>· <gray><radius>"
+  queued: "<aqua>+ <white><title></white> <dark_gray>· <gray>#<position> in queue"
+  playlist-queued: "<aqua>+ Added playlist <white><name></white> <gray>(<count> tracks)"
+  queue-full: "<red>Your queue is full (max <max> tracks)."
+  too-long: "<red><white><title></white> exceeds the length limit (max <max> minutes)."
+  stopped: "<gray>Playback stopped."
+  paused: "<yellow>⏸ Paused"
+  resumed: "<green>▶ Resumed"
+  skipped: "<gold>⏭ <white><title>"
+  queue-ended: "<gray>Reached the end of the queue."
+  nothing-playing: "<red>Nothing is playing."
+  invalid-url: "<red>This link is not supported."
+  load-failed: "<red>Failed to load track: <gray><reason>"
+  no-results: "<red>No results found."
+  source-disabled: "<red>Source <white><source></white> is disabled."
+  track-failed: "<red>Could not play <white><title></white>: <gray><reason>"
+  fallback: "<gray>Source unavailable. Playing from an alternative source."
+  fallback-not-found: "<red>This track was not found on the alternative source."
+  too-many-failures: "<red><count> tracks failed in a row. Playback stopped."
+  stopped-by-admin: "<red>Music was disabled by an administrator. Your playback has been stopped."
+  stopped-zone: "<red>Music is not allowed in this area. Playback stopped."
+
+radius:
+  private: "Private"
+  blocks: "<radius> blocks"
+  current: "<gray>Current range: <white><radius>"
+  range: "<gray>Allowed: <white><min></white>–<white><max></white> blocks"
+  set: "<green>Range set to <white><radius></white> blocks."
+  set-private: "<green>Private mode enabled. <gray>(Only you can hear it.)"
+  private-not-allowed: "<red>Private mode is disabled on this server (minimum <min> blocks)."
+  invalid: "<red>Enter a range of <white><min></white>–<white><max></white> or <white>private"
+  locked-while-playing: "<red>The range can only be changed while nothing is playing. <gray>(Stop with /ss)"
+
+seek:
+  done: "<green>⏩ Jumped to <white><position>"
+  invalid: "<red>Invalid time format. <gray>(e.g. 90, 1:30, +10, -10)"
+  not-seekable: "<red>This track cannot be seeked."
+
+nowplaying:
+  lines:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>Now Playing</gradient> <dark_gray>─────"
+    - "<white><title>"
+    - "<gray><artist>"
+    - "<light_purple><bar></light_purple> <gray><position> / <duration>"
+
+loop:
+  changed: "<aqua>Loop mode: <white><mode>"
+  mode:
+    "off": "Off"
+    track: "Track"
+    playlist: "Queue"
+
+shuffle:
+  done: "<light_purple>Shuffled <white><count></white> tracks."
+  too-small: "<red>At least 2 tracks are required in the queue."
+
+volume:
+  current: "<gray>Volume: <white><volume>%"
+  set: "<green>Volume set to <white><volume>%"
+  invalid: "<red>Enter a volume between 1 and 100."
+
+queue:
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Queue</gradient> <dark_gray>─────"
+  now: "<green>▶ <white><title></white> <gray>[<duration>]"
+  loop: "<gray>Loop: <white><mode>"
+  empty: "<gray>The queue is empty."
+  next: "<gray>Up next (<count> tracks)"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>[<duration>]"
+  more: " <gray>and <count> more"
+
+search:
+  searching: "<gray>Searching for <white><query>"
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Search Results</gradient> <dark_gray>─────"
+  entry: " <dark_gray><index>.</dark_gray> <white><title></white> <gray>· <artist> [<duration>]"
+  hover: "Click to play this track"
+  footer: "<gray>Click a title to play it."
+
+mute:
+  muted: "<gray>Muted music from <white><player></white>."
+  unmuted: "<green>Unmuted music from <white><player></white>."
+  muted-all: "<gray>Muted music from all players."
+  unmuted-all: "<green>Unmuted music from all players."
+  list: "<gray>Muted: <white><players>"
+  list-empty: "<gray>You have not muted anyone."
+  self: "<red>You cannot mute yourself."
+
+lyrics:
+  enabled: "<green>Lyrics display enabled."
+  disabled: "<gray>Lyrics display disabled."
+
+bossbar:
+  title: "<light_purple>♪</light_purple> <white><title></white> <gray><position> / <duration>"
+  paused: "<yellow>⏸</yellow> <white><title></white> <gray>Paused"
+  enabled: "<green>Now-playing bar enabled."
+  disabled: "<gray>Now-playing bar disabled."
+
+playlist:
+  saved: "<green>Saved playlist <white><name></white> <gray>(<count> tracks)"
+  loaded: "<green>Added playlist <white><name></white> <gray>(<count> tracks)"
+  deleted: "<gray>Deleted playlist <white><name></white>."
+  header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Your Playlists</gradient> <dark_gray>─────"
+  entry: " <white><name></white> <gray>(<count> tracks)"
+  empty: "<gray>You have no saved playlists."
+  not-found: "<red>Playlist <white><name></white> not found."
+  limit: "<red>You can save up to <max> playlists."
+  invalid-name: "<red>Playlist names may only contain a-z, 0-9, _ and - (max 32 characters)."
+  nothing-to-save: "<red>There are no tracks to save."
+
+language:
+  set: "<green>Language set to <white><language>"
+  auto: "<green>Using your game language."
+  invalid: "<red>Supported languages: <white>th, en, ja, auto"
+  name:
+    th: "ไทย"
+    en: "English"
+    ja: "日本語"
+
+gui:
+  title: "<dark_gray>Boombox"
+  now-playing: "<white><title>"
+  now-playing-lore:
+    - "<gray><artist>"
+    - "<light_purple><bar>"
+    - "<gray><position> / <duration>"
+  idle: "<gray>Nothing is playing"
+  idle-lore:
+    - "<gray>Use <white>/play [song or link]"
+  pause: "<yellow>Pause"
+  resume: "<green>Resume"
+  skip: "<gold>Skip"
+  stop: "<red>Stop"
+  shuffle: "<light_purple>Shuffle queue"
+  loop: "<aqua>Loop: <white><mode>"
+  volume: "<green>Volume: <white><volume>%"
+  volume-lore:
+    - "<gray>Left-click: +10%"
+    - "<gray>Right-click: -10%"
+  radius: "<aqua>Range: <white><radius>"
+  radius-lore:
+    - "<gray>Left-click: +5 blocks"
+    - "<gray>Right-click: -5 blocks"
+    - "<dark_gray>Only while nothing is playing"
+  queue: "<white>Queue <gray>(<count>)"
+  lyrics: "<white>Lyrics: <state>"
+  bossbar: "<white>Now-playing bar: <state>"
+  mute-all: "<white>Mute other players: <state>"
+  language: "<white>Language: <language>"
+  click-to-toggle: "<gray>Click to change"
+  close: "<red>Close"
+
+admin:
+  locked: "<red>Music playback disabled for regular players."
+  unlocked: "<green>Music playback enabled for all players."
+  youtube-blocked: "<yellow>YouTube is restricting this server's IP. Tracks are being played from an alternative source."
+  youtube-unlock-button: "<green><bold>[Unlock YouTube]"
+  youtube-unlock-hover: "Sign in once with a spare Google account"
+  oauth:
+    unavailable: "<red>YouTube OAuth is not available."
+    requesting: "<gray>Requesting a verification code from Google"
+    failed-code: "<red>Could not obtain a verification code. Please try again."
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Unlock YouTube</gradient> <dark_gray>─────"
+    step-1: "<gray>1. Open <link>"
+    step-2: "<gray>2. Enter the code <code> <dark_gray>(click to copy)"
+    step-3: "<gray>3. Sign in with a spare Google account (not your main account) and allow access"
+    waiting: "<dark_gray>Waiting for confirmation for up to <minutes> minutes"
+    error: "<red>Verification failed: <gray><reason>"
+    success: "<green>YouTube unlocked. Effective immediately."
+    timeout: "<red>Verification timed out. Run /boombox oauth again."
+  status:
+    header: "<dark_gray>───── <gradient:#c084fc:#f472b6>Boombox Status</gradient> <dark_gray>─────"
+    version: "<gray>Version: <white><version></white> <dark_gray>· <gray>Platform: <white><platform>"
+    voicechat: "<gray>Simple Voice Chat: <state>"
+    youtube-ok: "<gray>YouTube: <green>Available"
+    youtube-blocked: "<gray>YouTube: <yellow>Restricted (using fallback, retry in <minutes> min)"
+    unblock: "<gray>OAuth: <oauth> <dark_gray>· <gray>poToken: <potoken> <dark_gray>· <gray>Proxy: <proxy>"
+    sessions: "<gray>Playing: <white><playing></white> <dark_gray>/ <gray>Sessions: <white><active>"
+    integrations: "<gray>PlaceholderAPI: <papi> <dark_gray>· <gray>WorldGuard: <worldguard>"
+    language: "<gray>Default language: <white><language>"
+  stop-guard:
+    stopped-music: "<green>Music stopped. <gray>(The stop command is <white>/ss</white>.)"
+    warning: "<red><bold>Warning:</bold> <white><command></white> shuts down the server."
+    hint-stop: "<gray>Stop music: <white>/ss"
+    hint-shutdown: "<gray>Shut down server: <white>/stop confirm"
+
+help:
+  player:
+    - "<dark_gray>───── <gradient:#c084fc:#f472b6>Boombox</gradient> <gray>v<version> <dark_gray>─────"
+    - "<white>/boombox</white> <gray>Open the control menu"
+    - "<white>/play [song|link]</white> <gray>Play or queue a track"
+    - "<white>/bsearch [query]</white> <gray>Search and pick a track"
+    - "<white>/pause</white> <dark_gray>·</dark_gray> <white>/skip</white> <dark_gray>·</dark_gray> <white>/ss</white> <gray>Pause, skip, stop"
+    - "<white>/np</white> <dark_gray>·</dark_gray> <white>/seek [time]</white> <gray>Current track, seek"
+    - "<white>/queue</white> <dark_gray>·</dark_gray> <white>/shuffle</white> <dark_gray>·</dark_gray> <white>/loop</white> <gray>Manage the queue"
+    - "<white>/volume [1-100]</white> <dark_gray>·</dark_gray> <white>/ds [range|private]</white> <gray>Volume, range"
+    - "<white>/playlist</white> <gray>Save and load playlists"
+    - "<white>/bbmute [player|all]</white> <gray>Mute other players' music"
+    - "<white>/lyrics</white> <dark_gray>·</dark_gray> <white>/boombox lang [th|en|ja|auto]</white> <gray>Lyrics, language"
+  admin:
+    - "<dark_gray>───── <red>Admin</red> <dark_gray>─────"
+    - "<white>/boombox status</white> <gray>System status"
+    - "<white>/boombox reload</white> <gray>Reload configuration"
+    - "<white>/boombox oauth</white> <gray>Unlock YouTube"
+    - "<white>/bblock [on|off]</white> <gray>Enable/disable music for regular players"

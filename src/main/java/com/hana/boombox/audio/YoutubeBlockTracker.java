@@ -38,6 +38,11 @@ public class YoutubeBlockTracker {
         return !wasBlocked;
     }
 
+    /** เวลาที่เหลือก่อนลอง YouTube ใหม่ (มิลลิวินาที) 0 ถ้าไม่ได้ถูกบล็อก */
+    public long remainingMillis() {
+        return Math.max(0, blockedUntil - clock.getAsLong());
+    }
+
     public void clear() {
         blockedUntil = 0;
     }

@@ -2,64 +2,42 @@ package com.hana.boombox.commands;
 
 import com.hana.boombox.HanaBoombox;
 import com.hana.boombox.audio.PlayerBoomboxSession;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
+import com.hana.boombox.i18n.Lang;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
-public class VolumeCommand implements CommandExecutor, TabCompleter {
-
-    private final HanaBoombox plugin;
+public class VolumeCommand extends AbstractCommand {
 
     public VolumeCommand(HanaBoombox plugin) {
-        this.plugin = plugin;
+        super(plugin, "hanaboombox.volume", true);
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("คำสั่งนี้ใช้ได้เฉพาะผู้เล่นในเกมเท่านั้น");
-            return true;
-        }
-
-        if (!player.hasPermission("hanaboombox.volume")) {
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
-            return true;
-        }
-
+    protected void execute(CommandSender sender, String label, String[] args) {
+        Player player = (Player) sender;
         PlayerBoomboxSession session = plugin.getAudioManager().getOrCreateSession(player);
-
         if (args.length == 0) {
-            int currentVol = (int) (session.getTargetVolume() * 100);
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§eระดับเสียงปัจจุบัน: §f" + currentVol + "% §7(ปรับได้ด้วย /volume <1-100>)");
-            return true;
+            send(player, "volume.current", Lang.p("volume", Math.round(session.getTargetVolume() * 100)));
+            return;
         }
-
+        int value;
         try {
-            int vol = Integer.parseInt(args[0]);
-            if (vol < 1 || vol > 100) {
-                player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cกรุณาระบุระดับเสียงระหว่าง 1 ถึง 100");
-                return true;
-            }
-
-            session.setTargetVolume(vol / 100.0f);
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("volume-changed", Map.of("volume", String.valueOf(vol))));
+            value = Integer.parseInt(args[0].replace("%", ""));
         } catch (NumberFormatException e) {
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cระดับเสียงต้องเป็นตัวเลขจำนวนเต็ม");
+            value = -1;
         }
-        return true;
+        if (value < 1 || value > 100) {
+            send(player, "volume.invalid");
+            return;
+        }
+        session.setTargetVolume(value / 100f);
+        send(player, "volume.set", Lang.p("volume", value));
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) {
-            return List.of("25", "50", "75", "100");
-        }
-        return Collections.emptyList();
+    protected List<String> complete(CommandSender sender, String[] args) {
+        return args.length == 1 ? filter(List.of("10", "25", "50", "75", "100"), args[0]) : List.of();
     }
 }

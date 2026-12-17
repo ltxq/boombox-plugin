@@ -1,6 +1,13 @@
 # ========================================================
-# HanaBoombox Configuration for Minecraft 1.21.11
+# Boombox
+# ข้อความทั้งหมดอยู่ใน lang/th.yml, lang/en.yml, lang/ja.yml
 # ========================================================
+
+language:
+  # ภาษาเริ่มต้น: th, en, ja
+  default: th
+  # ใช้ภาษาตามที่ผู้เล่นตั้งไว้ในเกม (ถ้ารองรับ) ผู้เล่นเปลี่ยนเองได้ด้วย /boombox lang
+  detect-client: true
 
 audio:
   # เปิด/ปิดการใช้งานระบบเล่นเพลงสำหรับผู้เล่นทั่วไป (หากปิดไว้ เฉพาะ OP/Admin เท่านั้นที่เปิดเพลงได้)
@@ -20,8 +27,36 @@ audio:
   audio-ducking: false
   # ระดับเสียงเพลงขณะที่พูดไมค์
   ducking-volume: 0.3
-  # จำนวนเพลงสูงสุดใน Playlist ต่อผู้เล่น 1 คน
+  # จำนวนเพลงสูงสุดในคิวต่อผู้เล่น
   max-queue-size: 50
+
+# การแสดงผล (ผู้เล่นปิดของตัวเองได้จากเมนู /boombox)
+display:
+  # แถบ BossBar แสดงชื่อเพลงและความคืบหน้า
+  bossbar: true
+  # เนื้อเพลงแบบซิงก์เวลาจาก LRCLIB แสดงบน action bar
+  lyrics: true
+  # อนุภาคโน้ตเพลงเต้นตามจังหวะเหนือหัวผู้เปิดเพลง
+  particles: true
+
+# ขีดจำกัด (กำหนดแยกตามแรงก์ได้ด้วย permission ดู README)
+#   hanaboombox.limit.radius.<บล็อก>  hanaboombox.limit.queue.<เพลง>  hanaboombox.limit.duration.<นาที>
+limits:
+  # ความยาวเพลงสูงสุด (นาที) 0 = ไม่จำกัด
+  max-track-minutes: 0
+  # จำนวนเพลย์ลิสต์ที่บันทึกได้ต่อผู้เล่น
+  max-playlists: 10
+  # จำนวนเพลงสูงสุดต่อเพลย์ลิสต์
+  max-playlist-size: 100
+  # ระยะห่างขั้นต่ำระหว่างคำสั่ง /play แต่ละครั้ง (วินาที)
+  play-cooldown-seconds: 2
+
+# พื้นที่ที่ห้ามเปิดเพลง
+zones:
+  # รายชื่อโลกที่ห้ามเปิดเพลง
+  disabled-worlds: []
+  # ใช้ flag "boombox" ของ WorldGuard (ตั้ง deny ใน region เพื่อห้ามเปิดเพลง)
+  worldguard: true
 
 # ความปลอดภัยเซิร์ฟเวอร์
 safety:
@@ -76,37 +111,3 @@ youtube:
     # เช่น http://localhost:8001 (เว้นว่างเพื่อใช้ตัวถอดรหัสในเครื่อง)
     url: ""
     password: ""
-
-# ข้อความภาษาไทย (รองรับ Color Code § หรือ &)
-messages:
-  prefix: "§8[§dBoombox§8] §r"
-  playing: "§a▶ §f{title} §7· {radius}"
-  queued: "§b+ §f{title} §7(#{position})"
-  stopped: "§cหยุดแล้ว"
-  paused: "§eหยุดชั่วคราว"
-  resumed: "§aเล่นต่อแล้ว"
-  skipped: "§6→ §f{title}"
-  empty-queue: "§7คิวว่าง"
-  queue-cleared: "§eล้างคิวแล้ว"
-  loop-changed: "§bวนซ้ำ: §f{mode}"
-  volume-changed: "§aเสียง: §f{volume}%"
-  error-invalid-url: "§cURL ไม่รองรับ §7(ดู §f/boombox§7)"
-  error-load-failed: "§cโหลดไม่ได้: {error}"
-  youtube-fallback: "§7โหลดไม่ได้ → หาแหล่งอื่นแทน"
-  error-no-playing: "§cไม่มีเพลงเล่นอยู่"
-  error-disabled: "§cระบบปิดอยู่"
-  error-source-disabled: "§cปิดแหล่ง {source} ไว้"
-  error-voicechat: "§cต้องติดตั้ง Simple Voice Chat"
-
-  # ข้อความแสดงข้อมูลเมื่อพิมพ์ /boomboxinfo (หรือ /bbinfo, /boombox, /info)
-  info:
-    lines:
-      - "&8&m=============================="
-      - " &d&lHanaBoombox &7| &fHana &7· &f1.0.0"
-      - " &7เสียง 3D ติดตัว · ปรับระยะเองได้"
-      - "&8&m------------------------------"
-      - " &eแหล่งเพลง: &fYouTube · SoundCloud · Spotify · Apple Music · Bandcamp · Deezer · Bilibili · NicoNico"
-      - "&8&m------------------------------"
-      - " &bคำสั่ง: &f/boombox &7ดูทั้งหมด · &f/p <url> &7เล่น · &f/ss &7หยุด · &f/pu &7หยุดชั่วคราว"
-      - " &f/q &7คิว · &f/next &7ข้าม · &f/sh &7สลับ · &f/lp &7วน · &f/vol &7เสียง · &f/ds &7ระยะ"
-      - "&8&m=============================="

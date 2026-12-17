@@ -2,80 +2,51 @@ package com.hana.boombox.commands;
 
 import com.hana.boombox.HanaBoombox;
 import com.hana.boombox.audio.PlayerBoomboxSession;
+import com.hana.boombox.i18n.Lang;
+import com.hana.boombox.util.TimeFormat;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 
-public class QueueCommand implements CommandExecutor {
+public class QueueCommand extends AbstractCommand {
 
-    private final HanaBoombox plugin;
+    private static final int SHOWN = 10;
 
     public QueueCommand(HanaBoombox plugin) {
-        this.plugin = plugin;
+        super(plugin, "hanaboombox.queue", true);
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("คำสั่งนี้ใช้ได้เฉพาะผู้เล่นในเกมเท่านั้น");
-            return true;
-        }
-
-        if (!player.hasPermission("hanaboombox.queue")) {
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
-            return true;
-        }
-
+    protected void execute(CommandSender sender, String label, String[] args) {
+        Player player = (Player) sender;
         PlayerBoomboxSession session = plugin.getAudioManager().getSession(player.getUniqueId());
-        if (session == null) {
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("error-no-playing", null));
-            return true;
-        }
+        AudioTrack current = session == null || session.isStopped() ? null : session.getAudioPlayer().getPlayingTrack();
+        List<AudioTrack> queue = session == null ? List.of() : session.getTrackQueue().getQueue();
 
-        AudioTrack current = session.getAudioPlayer().getPlayingTrack();
-        List<AudioTrack> queue = session.getTrackQueue().getQueue();
-
+        Lang lang = lang();
+        player.sendMessage(lang.get(player, "queue.header"));
         if (current == null && queue.isEmpty()) {
-            player.sendMessage(plugin.getBoomboxConfig().getMessage("error-no-playing", null));
-            return true;
+            player.sendMessage(lang.get(player, "queue.empty"));
+            return;
         }
-
-        player.sendMessage("§8======= [§d§l Playlist ของคุณ §8] =======");
         if (current != null) {
-            player.sendMessage("§aกำลังเล่น: §f" + current.getInfo().title + " §7[" + formatDuration(current.getDuration()) + "]");
-        } else {
-            player.sendMessage("§7กำลังเล่น: (ไม่มีเพลงกำลังเล่น)");
+            player.sendMessage(lang.get(player, "queue.now", Lang.p("title", current.getInfo().title),
+                    Lang.p("duration", TimeFormat.format(current.getDuration()))));
         }
-        player.sendMessage("§bโหมดวนซ้ำ: §f" + session.getTrackQueue().getLoopMode().getDisplayName());
+        player.sendMessage(lang.get(player, "queue.loop",
+                Lang.c("mode", lang.get(player, session.getTrackQueue().getLoopMode().langKey()))));
+        if (queue.isEmpty()) return;
 
-        if (queue.isEmpty()) {
-            player.sendMessage("§7(ไม่มีเพลงรออยู่ในคิว)");
-        } else {
-            player.sendMessage("§eเพลงถัดไป (" + queue.size() + " เพลง):");
-            int count = Math.min(queue.size(), 5);
-            for (int i = 0; i < count; i++) {
-                AudioTrack track = queue.get(i);
-                player.sendMessage(" §7" + (i + 1) + ". §f" + track.getInfo().title + " §7[" + formatDuration(track.getDuration()) + "]");
-            }
-            if (queue.size() > 5) {
-                player.sendMessage(" §7...และอีก " + (queue.size() - 5) + " เพลง");
-            }
+        player.sendMessage(lang.get(player, "queue.next", Lang.p("count", queue.size())));
+        for (int i = 0; i < Math.min(SHOWN, queue.size()); i++) {
+            AudioTrack t = queue.get(i);
+            player.sendMessage(lang.get(player, "queue.entry", Lang.p("index", i + 1),
+                    Lang.p("title", t.getInfo().title), Lang.p("duration", TimeFormat.format(t.getDuration()))));
         }
-        player.sendMessage("§8==========================================");
-        return true;
-    }
-
-    private String formatDuration(long millis) {
-        long seconds = (millis / 1000) % 60;
-        long minutes = (millis / (1000 * 60)) % 60;
-        long hours = (millis / (1000 * 60 * 60));
-        if (hours > 0) {
-            return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+        if (queue.size() > SHOWN) {
+            player.sendMessage(lang.get(player, "queue.more", Lang.p("count", queue.size() - SHOWN)));
         }
-        return String.format("%02d:%02d", minutes, seconds);
     }
 }

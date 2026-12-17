@@ -4,6 +4,12 @@ import com.hana.boombox.HanaBoombox;
 import com.hana.boombox.audio.resolvers.PlatformResolver;
 import com.hana.boombox.audio.resolvers.ResilientSoundCloudFormatHandler;
 import com.hana.boombox.audio.resolvers.ResilientSoundCloudHttpContextFilter;
+import com.hana.boombox.i18n.Lang;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import com.sedmelluq.discord.lavaplayer.format.StandardAudioDataFormats;
 import com.sedmelluq.discord.lavaplayer.player.AudioConfiguration;
 import com.sedmelluq.discord.lavaplayer.player.AudioLoadResultHandler;
@@ -22,11 +28,8 @@ import org.bukkit.command.CommandSender;
 import com.sedmelluq.discord.lavaplayer.tools.JsonBrowser;
 import dev.lavalink.youtube.http.YoutubeOauth2Handler;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 
-import java.io.File;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,30 +39,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public class AudioManager {
 
     private final HanaBoombox plugin;
     private final AudioPlayerManager playerManager;
     private final Map<UUID, PlayerBoomboxSession> activeSessions = new ConcurrentHashMap<>();
-    private final Map<UUID, Float> playerRadiusSettings = new ConcurrentHashMap<>();
-    private final File userDataFile;
-    private final YamlConfiguration userDataConfig;
     /** YouTube source ที่สลับตัวจริงได้ระหว่างรัน (เช่น หลังทำ OAuth สำเร็จ) */
     private final SwitchableYoutubeSource ytSwitch;
     private final YoutubeBlockTracker youtubeBlock = new YoutubeBlockTracker();
     private volatile long lastOauthPromptTime = 0;
     private static final long OAUTH_PROMPT_INTERVAL_MS = 6 * 60 * 60 * 1000L;
-    private BukkitTask tickTask;
-    private BukkitTask oauthTask;
     private volatile boolean shuttingDown = false;
 
     public AudioManager(HanaBoombox plugin) {
         this.plugin = plugin;
-        this.userDataFile = new File(plugin.getDataFolder(), "userdata.yml");
-        this.userDataConfig = new YamlConfiguration();
-        loadUserData();
-
         this.playerManager = new DefaultAudioPlayerManager();
 
         // Configure 48kHz Stereo 16-bit Big-Endian PCM format for Simple Voice Chat (matches 48000Hz exactly!)
@@ -117,7 +112,7 @@ public class AudioManager {
         }
 
         // 4. Pre-warm SoundCloud Client ID, YouTube Cipher, and Native Decoders in background thread
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        plugin.getTasks().async(() -> {
             try {
                 long t0 = System.currentTimeMillis();
                 String clientId = scSource.getClientId();
@@ -147,79 +142,62 @@ public class AudioManager {
             }
         });
 
-        startTickTask();
     }
 
-    private void startTickTask() {
-        this.tickTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!plugin.getVoiceChatIntegration().isAvailable()) return;
-
-            for (PlayerBoomboxSession session : activeSessions.values()) {
-                session.tick(plugin.getVoiceChatIntegration().getServerApi());
-            }
-        }, 1L, 1L);
-    }
-
+    /** สร้างเซสชันของผู้เล่น (ต้องเรียกบนเธรดของผู้เล่นนั้น) */
     public PlayerBoomboxSession getOrCreateSession(Player player) {
-        return activeSessions.computeIfAbsent(player.getUniqueId(), uuid -> {
-            PlayerBoomboxSession session = new PlayerBoomboxSession(plugin, uuid, playerManager.createPlayer());
-            if (plugin.getVoiceChatIntegration().isAvailable()) {
-                session.initVoiceChannel(plugin.getVoiceChatIntegration().getServerApi());
-            }
-            return session;
-        });
+        PlayerBoomboxSession session = activeSessions.computeIfAbsent(player.getUniqueId(),
+                uuid -> new PlayerBoomboxSession(plugin, uuid, playerManager.createPlayer()));
+        session.start(player);
+        return session;
     }
 
     public PlayerBoomboxSession getSession(UUID uuid) {
         return activeSessions.get(uuid);
     }
 
+    public PlayerBoomboxSession getSessionIfExists(UUID uuid) {
+        return activeSessions.get(uuid);
+    }
+
+    public java.util.Collection<PlayerBoomboxSession> getSessions() {
+        return activeSessions.values();
+    }
+
+    public int countPlaying() {
+        int n = 0;
+        for (PlayerBoomboxSession s : activeSessions.values()) if (s.isPlaying()) n++;
+        return n;
+    }
+
+    public long youtubeBlockRemainingMillis() {
+        return youtubeBlock.remainingMillis();
+    }
+
+    /** ระยะเสียงของผู้เล่น: ที่ตั้งไว้เอง หรือค่าเริ่มต้น แล้วจำกัดตามสิทธิ์ของแรงก์ */
     public float getPlayerRadius(UUID uuid) {
-        return playerRadiusSettings.getOrDefault(uuid, (float) plugin.getBoomboxConfig().getDefaultRadius());
+        Float saved = plugin.getSettings().get(uuid).getRadius();
+        float radius = saved != null ? saved : (float) plugin.getBoomboxConfig().getDefaultRadius();
+        return Math.min(radius, maxRadiusFor(Bukkit.getPlayer(uuid)));
+    }
+
+    /** ระยะสูงสุดที่ผู้เล่นคนนี้ตั้งได้ (permission hanaboombox.limit.radius.N ไม่เกิน max-radius) */
+    public float maxRadiusFor(Player player) {
+        double cap = plugin.getBoomboxConfig().getMaxRadius();
+        if (player == null) return (float) cap;
+        return (float) Math.min(cap, com.hana.boombox.util.PermissionLimits.radius(player, cap));
     }
 
     public void setPlayerRadius(UUID uuid, float radius) {
         float minRadius = (float) plugin.getBoomboxConfig().getMinRadius();
-        float maxCap = (float) plugin.getBoomboxConfig().getMaxRadius();
+        float maxCap = maxRadiusFor(Bukkit.getPlayer(uuid));
         float capped = (radius <= 0.0f && minRadius <= 0.0f) ? 0.0f : Math.min(Math.max(minRadius, radius), maxCap);
-        playerRadiusSettings.put(uuid, capped);
-        saveUserRadius(uuid, capped);
+        plugin.getSettings().get(uuid).setRadius(capped);
+        plugin.getSettings().markDirty();
         PlayerBoomboxSession session = activeSessions.get(uuid);
         if (session != null) {
             session.applyRadius(capped);
         }
-    }
-
-    private void loadUserData() {
-        if (!userDataFile.exists()) {
-            return;
-        }
-        try {
-            userDataConfig.load(userDataFile);
-            for (String key : userDataConfig.getKeys(false)) {
-                try {
-                    UUID uuid = UUID.fromString(key);
-                    float r = (float) userDataConfig.getDouble(key);
-                    playerRadiusSettings.put(uuid, r);
-                } catch (Exception ignored) {}
-            }
-        } catch (Exception e) {
-            plugin.getLogger().warning("Could not load userdata.yml: " + e.getMessage());
-        }
-    }
-
-    private void saveUserRadius(UUID uuid, float radius) {
-        if (!plugin.isEnabled()) return;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            synchronized (userDataConfig) {
-                try {
-                    userDataConfig.set(uuid.toString(), radius);
-                    userDataConfig.save(userDataFile);
-                } catch (Exception e) {
-                    plugin.getLogger().warning("Could not save userdata.yml: " + e.getMessage());
-                }
-            }
-        });
     }
 
     public boolean isYoutubeBlocked() {
@@ -253,25 +231,17 @@ public class AudioManager {
 
         plugin.getLogger().warning("[Boombox] Fix permanently: type /boombox oauth (in game or console) and sign in"
                 + " with a spare Google account. No restart needed.");
-        if (!plugin.isEnabled()) return;
-        try {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                net.kyori.adventure.text.Component button = net.kyori.adventure.text.Component
-                        .text("[คลิกที่นี่เพื่อปลดล็อก YouTube]")
-                        .color(net.kyori.adventure.text.format.NamedTextColor.GREEN)
-                        .decorate(net.kyori.adventure.text.format.TextDecoration.BOLD)
-                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/boombox oauth"))
-                        .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
-                                net.kyori.adventure.text.Component.text("ล็อกอิน Google สำรองครั้งเดียว ใช้ได้ถาวร")));
-                for (Player p : Bukkit.getOnlinePlayers()) {
-                    if (p.hasPermission("hanaboombox.admin")) {
-                        p.sendMessage(plugin.getBoomboxConfig().getPrefix()
-                                + "§eYouTube บล็อก IP ของเซิร์ฟเวอร์นี้ ตอนนี้ระบบเล่นเพลงจาก SoundCloud แทนให้อัตโนมัติ");
-                        p.sendMessage(net.kyori.adventure.text.Component.text("  ").append(button));
-                    }
-                }
-            });
-        } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
+        plugin.getTasks().global(() -> {
+            Lang lang = plugin.getLang();
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (!p.hasPermission("hanaboombox.admin")) continue;
+                Component button = lang.get(p, "admin.youtube-unlock-button")
+                        .clickEvent(ClickEvent.runCommand("/boombox oauth"))
+                        .hoverEvent(HoverEvent.showText(lang.get(p, "admin.youtube-unlock-hover")));
+                lang.send(p, "admin.youtube-blocked");
+                p.sendMessage(Component.text("  ").append(button));
+            }
+        });
     }
 
     /**
@@ -300,11 +270,9 @@ public class AudioManager {
     public void loadAndPlay(Player player, String rawInput) {
         PlayerBoomboxSession session = getOrCreateSession(player);
         session.prepareForPlayback();
-        if (plugin.getVoiceChatIntegration().isAvailable()) {
-            session.initVoiceChannel(plugin.getVoiceChatIntegration().getServerApi());
-        }
+        Lang lang = plugin.getLang();
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        plugin.getTasks().async(() -> {
             try {
                 String query = rawInput.trim();
 
@@ -314,20 +282,19 @@ public class AudioManager {
                 }
                 query = applySearchBackendToggles(query);
                 if (query == null) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("error-source-disabled", Map.of("source", "YOUTUBE/SOUNDCLOUD")));
+                    lang.send(player, "playback.source-disabled", Lang.p("source", "YouTube / SoundCloud"));
                     return;
                 }
 
-                // If short link, inform player
                 if (PlatformResolver.isShortLink(query)) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§7กำลังขยายลิงก์ย่อ (Short Link)...");
+                    lang.send(player, "playback.short-link");
                 }
 
                 PlatformResolver.PlatformType platform = PlatformResolver.detectPlatform(query);
 
                 // Check enabled status
                 if (!isPlatformEnabled(platform, query)) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("error-source-disabled", Map.of("source", platform.name())));
+                    lang.send(player, "playback.source-disabled", Lang.p("source", platform.name()));
                     return;
                 }
 
@@ -335,18 +302,18 @@ public class AudioManager {
                 if (platform != PlatformResolver.PlatformType.STANDARD && 
                     platform != PlatformResolver.PlatformType.BANDCAMP && 
                     platform != PlatformResolver.PlatformType.SOUNDCLOUD) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§7กำลังค้นหาข้อมูลเพลงจาก §f" + platform.name() + "§7...");
+                    lang.send(player, "playback.resolving", Lang.p("platform", platform.name()));
                 }
 
                 String resolvedQuery = PlatformResolver.resolveSearchQuery(query);
                 if (resolvedQuery == null) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("error-invalid-url", null));
+                    lang.send(player, "playback.invalid-url");
                     return;
                 }
                 // ตัวแปลงลิงก์ (Spotify/Deezer/Bilibili ฯลฯ) อาจคืน ytsearch:/scsearch: → เคารพการเปิด/ปิดแหล่งด้วย
                 resolvedQuery = applySearchBackendToggles(resolvedQuery);
                 if (resolvedQuery == null) {
-                    player.sendMessage(plugin.getBoomboxConfig().getMessage("error-source-disabled", Map.of("source", "YOUTUBE/SOUNDCLOUD")));
+                    lang.send(player, "playback.source-disabled", Lang.p("source", "YouTube / SoundCloud"));
                     return;
                 }
 
@@ -364,8 +331,7 @@ public class AudioManager {
                     @Override
                     public void trackLoaded(AudioTrack track) {
                         plugin.getLogger().info("[Boombox] Track loaded successfully: " + track.getInfo().title + " (" + track.getDuration() + "ms)");
-                        if (!plugin.isEnabled()) return;
-                        Bukkit.getScheduler().runTask(plugin, () -> {
+                        plugin.getTasks().entity(player, () -> {
                             if (session.isRequestCancelled(requestId)) {
                                 plugin.getLogger().info("[Boombox] Request #" + requestId + " was cancelled, discarding track.");
                                 return;
@@ -377,23 +343,18 @@ public class AudioManager {
                     @Override
                     public void playlistLoaded(AudioPlaylist playlist) {
                         plugin.getLogger().info("[Boombox] Playlist loaded: " + playlist.getName() + " (" + playlist.getTracks().size() + " tracks)");
-                        if (!plugin.isEnabled()) return;
-                        Bukkit.getScheduler().runTask(plugin, () -> {
+                        plugin.getTasks().entity(player, () -> {
                             if (session.isRequestCancelled(requestId)) return;
                             if (playlist.isSearchResult()) {
                                 if (!playlist.getTracks().isEmpty()) {
                                     session.queue(playlist.getTracks().get(0));
                                 } else {
-                                    player.sendMessage(plugin.getBoomboxConfig().getMessage("error-load-failed", Map.of("error", "ไม่พบผลลัพธ์การค้นหา")));
+                                    lang.send(player, "playback.no-results");
                                 }
                             } else {
-                                int max = plugin.getBoomboxConfig().getMaxQueueSize();
-                                int added = session.getTrackQueue().enqueueAll(playlist.getTracks(), max);
-                                if (session.getAudioPlayer().getPlayingTrack() == null && !playlist.getTracks().isEmpty()) {
-                                    session.play(session.getTrackQueue().nextTrack());
-                                }
-                                player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) +
-                                        "§aเพิ่ม Playlist §f" + playlist.getName() + " §aเข้าคิวสำเร็จ (" + added + " เพลง)");
+                                int added = enqueueTracks(session, playlist.getTracks());
+                                lang.send(player, "playback.playlist-queued",
+                                        Lang.p("name", playlist.getName()), Lang.p("count", added));
                             }
                         });
                     }
@@ -403,7 +364,7 @@ public class AudioManager {
                         plugin.getLogger().warning("[Boombox] No matches found for query: " + finalQuery);
                         if (!plugin.isEnabled() || session.isRequestCancelled(requestId)) return;
                         if (tryPlatformFallback(player, finalQuery, session, requestId, "no matches")) return;
-                        sendMessageSafe(player, plugin.getBoomboxConfig().getMessage("error-invalid-url", null));
+                        lang.send(player, "playback.no-results");
                     }
 
                     @Override
@@ -415,15 +376,93 @@ public class AudioManager {
                         }
                         if (!plugin.isEnabled() || session.isRequestCancelled(requestId)) return;
                         if (tryPlatformFallback(player, finalQuery, session, requestId, error)) return;
-                        sendMessageSafe(player, plugin.getBoomboxConfig().getMessage(
-                                "error-load-failed", Map.of("error", error)));
+                        lang.send(player, "playback.load-failed", Lang.p("reason", firstLine(error)));
                     }
                 });
             } catch (Throwable t) {
                 plugin.getLogger().log(java.util.logging.Level.SEVERE, "[Boombox] Unexpected error in loadAndPlay for " + player.getName(), t);
-                player.sendMessage(plugin.getBoomboxConfig().getMessage("error-load-failed", Map.of("error", t.getMessage() != null ? t.getMessage() : "Error")));
+                lang.send(player, "playback.load-failed", Lang.p("reason", t.getMessage() != null ? firstLine(t.getMessage()) : "-"));
             }
         });
+    }
+
+    /** เพิ่มหลายเพลงเข้าคิว (ตามขีดจำกัดของผู้เล่น) และเริ่มเล่นถ้ายังไม่มีเพลง @return จำนวนที่เพิ่มได้ */
+    public int enqueueTracks(PlayerBoomboxSession session, List<AudioTrack> tracks) {
+        if (tracks.isEmpty()) return 0;
+        session.prepareForPlayback();
+        List<AudioTrack> pending = new ArrayList<>(tracks);
+        int added = 0;
+        if (session.getAudioPlayer().getPlayingTrack() == null) {
+            session.play(pending.remove(0));
+            added++;
+        }
+        added += session.getTrackQueue().enqueueAll(pending, session.queueLimit());
+        return added;
+    }
+
+    /**
+     * ค้นหาเพลง (ไม่เล่น) แล้วส่งผลลัพธ์สูงสุด limit รายการให้ callback บนเธรดของผู้เล่น
+     * รายการว่าง = ไม่พบ
+     */
+    public void search(Player player, String text, int limit, Consumer<List<AudioTrack>> callback) {
+        var cfg = plugin.getBoomboxConfig();
+        String query = com.hana.boombox.audio.resolvers.SearchBackendRouter.searchPrefix(cfg.isYoutubeEnabled() && !isYoutubeBlocked(),
+                cfg.isSoundcloudEnabled()) ;
+        if (query == null) {
+            plugin.getLang().send(player, "playback.source-disabled", Lang.p("source", "YouTube / SoundCloud"));
+            return;
+        }
+        playerManager.loadItem(query + text.trim(), new AudioLoadResultHandler() {
+            @Override public void trackLoaded(AudioTrack track) { deliver(List.of(track)); }
+            @Override public void playlistLoaded(AudioPlaylist playlist) {
+                List<AudioTrack> all = playlist.getTracks();
+                deliver(all.subList(0, Math.min(limit, all.size())));
+            }
+            @Override public void noMatches() { deliver(List.of()); }
+            @Override public void loadFailed(FriendlyException e) {
+                if (isYouTubeQuery(query) && YoutubeBlockTracker.isBlockError(e)) markYoutubeBlocked();
+                deliver(List.of());
+            }
+            private void deliver(List<AudioTrack> result) {
+                List<AudioTrack> copy = List.copyOf(result);
+                plugin.getTasks().entity(player, () -> callback.accept(copy));
+            }
+        });
+    }
+
+    /** โหลดรายการลิงก์เพลง (เช่น จากเพลย์ลิสต์ที่บันทึกไว้) ตามลำดับเดิม ลิงก์ที่โหลดไม่ได้จะถูกข้าม */
+    public void loadUris(Player player, List<String> uris, Consumer<List<AudioTrack>> callback) {
+        AudioTrack[] slots = new AudioTrack[uris.size()];
+        java.util.concurrent.atomic.AtomicInteger remaining = new java.util.concurrent.atomic.AtomicInteger(uris.size());
+        if (uris.isEmpty()) {
+            callback.accept(List.of());
+            return;
+        }
+        for (int i = 0; i < uris.size(); i++) {
+            final int index = i;
+            playerManager.loadItem(uris.get(i), new AudioLoadResultHandler() {
+                @Override public void trackLoaded(AudioTrack track) { done(track); }
+                @Override public void playlistLoaded(AudioPlaylist playlist) {
+                    done(playlist.getTracks().isEmpty() ? null : playlist.getTracks().get(0));
+                }
+                @Override public void noMatches() { done(null); }
+                @Override public void loadFailed(FriendlyException e) { done(null); }
+                private void done(AudioTrack track) {
+                    slots[index] = track;
+                    if (remaining.decrementAndGet() == 0) {
+                        List<AudioTrack> out = new ArrayList<>();
+                        for (AudioTrack t : slots) if (t != null) out.add(t);
+                        plugin.getTasks().entity(player, () -> callback.accept(out));
+                    }
+                }
+            });
+        }
+    }
+
+    private static String firstLine(String text) {
+        if (text == null) return "";
+        int nl = text.indexOf('\n');
+        return nl >= 0 ? text.substring(0, nl).trim() : text.trim();
     }
 
     /**
@@ -458,7 +497,7 @@ public class AudioManager {
         }
 
         plugin.getLogger().warning("[Boombox] " + reason + " - fallback: " + queries.get(0));
-        sendMessageSafe(player, plugin.getBoomboxConfig().getMessage("youtube-fallback", null));
+        plugin.getLang().send(player, "playback.fallback");
         runSearchChain(player, session, phrase, queries, 0, null, -1.0);
         return true;
     }
@@ -488,25 +527,6 @@ public class AudioManager {
         String q = query.toLowerCase(java.util.Locale.ROOT);
         return q.startsWith("ytsearch:") || q.startsWith("ytmsearch:")
                 || q.contains("youtube.com") || q.contains("youtu.be");
-    }
-
-    /** ส่งข้อความไปยังผู้เล่นโดยปลอดภัยแม้เซิร์ฟเวอร์กำลังปิด */
-    private void sendMessageSafe(Player player, String message) {
-        if (!plugin.isEnabled() || player == null || !player.isOnline() || message == null) return;
-        Runnable task = () -> {
-            if (plugin.isEnabled() && player.isOnline()) {
-                player.sendMessage(message);
-            }
-        };
-        if (Bukkit.isPrimaryThread()) {
-            task.run();
-        } else {
-            try {
-                Bukkit.getScheduler().runTask(plugin, task);
-            } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {
-                // เซิร์ฟเวอร์ปิดแล้ว ละทิ้งข้อความ
-            }
-        }
     }
 
     public void loadFallbackSoundCloud(Player player, String rawQuery, PlayerBoomboxSession session) {
@@ -636,47 +656,39 @@ public class AudioManager {
                     session.onFallbackFailed();
                     return;
                 }
-                Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+                plugin.getTasks().async(() ->
                         runSearchChain(player, session, target, queries, index + 1,
                                 bestHolder[0], scoreHolder[0]));
             }
 
             private void playBest() {
-                if (!plugin.isEnabled()) return;
-                try {
-                    Bukkit.getScheduler().runTask(plugin, () -> {
-                        if (!plugin.isEnabled() || session.isStopped()) return;
-                        if (bestHolder[0] != null) {
-                            session.play(bestHolder[0], true);
-                        } else {
-                            notFound();
-                        }
-                    });
-                } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
+                plugin.getTasks().entity(player, () -> {
+                    if (session.isStopped()) return;
+                    if (bestHolder[0] != null) {
+                        session.play(bestHolder[0], true);
+                    } else {
+                        notFound();
+                    }
+                });
             }
 
             private void notFound() {
-                sendMessageSafe(player, plugin.getBoomboxConfig().getMessage("prefix", null)
-                        + "§cไม่พบเพลงที่ตรงกันใน SoundCloud");
+                plugin.getLang().send(player, "playback.fallback-not-found");
                 session.onFallbackFailed();
             }
         });
     }
 
     private void finishFallback(Player player, PlayerBoomboxSession session, AudioTrack best, double score) {
-        if (!plugin.isEnabled()) return;
-        try {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!plugin.isEnabled() || session.isStopped()) return;
-                if (best != null && score >= 0.35) {
-                    session.play(best, true);
-                } else {
-                    sendMessageSafe(player, plugin.getBoomboxConfig().getMessage("prefix", null)
-                            + "§cไม่พบเพลงที่ตรงกันใน SoundCloud");
-                    session.onFallbackFailed();
-                }
-            });
-        } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
+        plugin.getTasks().entity(player, () -> {
+            if (session.isStopped()) return;
+            if (best != null && score >= 0.35) {
+                session.play(best, true);
+            } else {
+                plugin.getLang().send(player, "playback.fallback-not-found");
+                session.onFallbackFailed();
+            }
+        });
     }
 
     /** วัดความคล้ายของชื่อเพลง (0-1) */
@@ -723,18 +735,19 @@ public class AudioManager {
     }
 
     public void startYoutubeOauth(CommandSender sender) {
-        oauthTask = Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Lang lang = plugin.getLang();
+        plugin.getTasks().async(() -> {
             try {
                 YoutubeOauth2Handler oauth = ytSwitch.current().getOauth2Handler();
                 if (oauth == null) {
-                    sender.sendMessage("§cไม่พบตัวจัดการ YouTube OAuth ในระบบ");
+                    lang.send(sender, "admin.oauth.unavailable");
                     return;
                 }
 
-                sender.sendMessage("§eกำลังขอรหัสยืนยันจาก Google Device Service...");
+                lang.send(sender, "admin.oauth.requesting");
                 JsonBrowser deviceCodeData = oauth.fetchDeviceCode();
                 if (deviceCodeData == null || deviceCodeData.isNull()) {
-                    sender.sendMessage("§cไม่สามารถดึงรหัสยืนยันจาก Google ได้ กรุณาลองใหม่อีกครั้ง");
+                    lang.send(sender, "admin.oauth.failed-code");
                     return;
                 }
 
@@ -744,80 +757,52 @@ public class AudioManager {
                 long expiresIn = deviceCodeData.get("expires_in").asLong(300);
                 long interval = Math.max(5, deviceCodeData.get("interval").asLong(5));
 
-                sender.sendMessage("§8§m==================================================");
-                sender.sendMessage(" §d§l✦ HanaBoombox - YouTube OAuth Verification ✦");
-                sender.sendMessage(" §7ปลดล็อกการบล็อกบอท YouTube สำหรับโฮสติ้ง Gravelhost:");
+                Component link = Component.text(verificationUrl, NamedTextColor.AQUA)
+                        .decorate(TextDecoration.UNDERLINED)
+                        .clickEvent(ClickEvent.openUrl(verificationUrl));
+                Component code = Component.text(userCode, NamedTextColor.GREEN)
+                        .decorate(TextDecoration.BOLD)
+                        .clickEvent(ClickEvent.copyToClipboard(userCode));
+                sender.sendMessage(lang.get(sender, "admin.oauth.header"));
+                sender.sendMessage(lang.get(sender, "admin.oauth.step-1", Lang.c("link", link)));
+                sender.sendMessage(lang.get(sender, "admin.oauth.step-2", Lang.c("code", code)));
+                sender.sendMessage(lang.get(sender, "admin.oauth.step-3"));
+                sender.sendMessage(lang.get(sender, "admin.oauth.waiting", Lang.p("minutes", Math.max(1, expiresIn / 60))));
 
-                if (sender instanceof Player p) {
-                    p.sendMessage(net.kyori.adventure.text.Component.text(" §e1. คลิกเปิดเว็บ: ")
-                        .append(net.kyori.adventure.text.Component.text(verificationUrl)
-                            .color(net.kyori.adventure.text.format.NamedTextColor.AQUA)
-                            .decorate(net.kyori.adventure.text.format.TextDecoration.UNDERLINED)
-                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl(verificationUrl))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("คลิกเพื่อเปิดเว็บ")))));
-
-                    p.sendMessage(net.kyori.adventure.text.Component.text(" §e2. กรอกรหัสนี้: ")
-                        .append(net.kyori.adventure.text.Component.text(userCode)
-                            .color(net.kyori.adventure.text.format.NamedTextColor.GREEN)
-                            .decorate(net.kyori.adventure.text.format.TextDecoration.BOLD)
-                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(userCode))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("คลิกเพื่อคัดลอกรหัส")))));
-                } else {
-                    sender.sendMessage(" §e1. เปิดเว็บ: §b§n" + verificationUrl);
-                    sender.sendMessage(" §e2. กรอกรหัสยืนยันนี้: §a§l" + userCode);
-                }
-
-                sender.sendMessage(" §e3. เลือกบัญชี Google แล้วกดยืนยัน (Allow)");
-                sender.sendMessage(" §7(ระบบจะตรวจจับผลการยืนยันอัตโนมัติภายใน " + (expiresIn / 60) + " นาที)");
-                sender.sendMessage("§8§m==================================================");
-
-                long startTime = System.currentTimeMillis();
-                long expireTime = startTime + (expiresIn * 1000L);
-
+                long expireTime = System.currentTimeMillis() + (expiresIn * 1000L);
                 while (System.currentTimeMillis() < expireTime && !shuttingDown && plugin.isEnabled()) {
                     if (!sleepWithShutdownCheck(interval * 1000L)) return;
                     try {
                         JsonBrowser tokenResponse = oauth.fetchRefreshToken(deviceCode);
-                        if (tokenResponse != null && !tokenResponse.isNull()) {
-                            String error = tokenResponse.get("error").text();
-                            if ("authorization_pending".equals(error)) {
-                                continue;
-                            } else if (error != null && !error.isEmpty()) {
-                                sender.sendMessage("§cการยืนยันตัวตนล้มเหลว: " + error);
-                                return;
-                            }
+                        if (tokenResponse == null || tokenResponse.isNull()) continue;
+                        String error = tokenResponse.get("error").text();
+                        if ("authorization_pending".equals(error) || "slow_down".equals(error)) continue;
+                        if (error != null && !error.isEmpty()) {
+                            lang.send(sender, "admin.oauth.error", Lang.p("reason", error));
+                            return;
+                        }
 
-                            String refreshToken = tokenResponse.get("refresh_token").text();
-                            if (refreshToken != null && !refreshToken.isEmpty()) {
-                                oauth.setRefreshToken(refreshToken, false);
+                        String refreshToken = tokenResponse.get("refresh_token").text();
+                        if (refreshToken != null && !refreshToken.isEmpty()) {
+                            oauth.setRefreshToken(refreshToken, false);
+                            markYoutubeWorking();
+                            plugin.getTasks().global(() -> {
+                                plugin.getConfig().set("youtube.oauth.enabled", true);
+                                plugin.getConfig().set("youtube.oauth.refresh-token", refreshToken);
+                                plugin.saveConfig();
+                                plugin.getBoomboxConfig().load();
+                                // สร้าง YouTube source ใหม่ให้ client ที่รองรับ OAuth ขึ้นก่อน แล้วสลับทันที
+                                ytSwitch.swap(YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger()));
                                 markYoutubeWorking();
-
-                                // Save to config.yml
-                                if (plugin.isEnabled()) {
-                                    try {
-                                        Bukkit.getScheduler().runTask(plugin, () -> {
-                                            plugin.getConfig().set("youtube.oauth.enabled", true);
-                                            plugin.getConfig().set("youtube.oauth.refresh-token", refreshToken);
-                                            plugin.saveConfig();
-                                            plugin.getBoomboxConfig().load();
-                                            // สร้าง YouTube source ใหม่ให้ client ที่รองรับ OAuth ขึ้นก่อน แล้วสลับทันที ไม่ต้องรีสตาร์ท
-                                            ytSwitch.swap(YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger()));
-                                            markYoutubeWorking();
-                                        });
-                                    } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
-                                }
-
-                                sender.sendMessage("§a§l✔ ยืนยันสิทธิ์สำเร็จ! บันทึก refresh token ลง config.yml แล้ว");
-                                sender.sendMessage("§7มีผลทันที ไม่ต้องรีสตาร์ทเซิร์ฟเวอร์");
-                                return;
-                            }
+                            });
+                            lang.send(sender, "admin.oauth.success");
+                            return;
                         }
                     } catch (Exception ignored) {}
                 }
-
-                sender.sendMessage("§cหมดเวลายืนยันรหัส กรุณาพิมพ์คำสั่ง /boombox oauth ใหม่อีกครั้ง");
+                if (!shuttingDown && plugin.isEnabled()) lang.send(sender, "admin.oauth.timeout");
             } catch (Exception e) {
-                sender.sendMessage("§cเกิดข้อผิดพลาดในการเริ่ม OAuth: " + e.getMessage());
+                lang.send(sender, "admin.oauth.error", Lang.p("reason", String.valueOf(e.getMessage())));
             }
         });
     }
@@ -851,6 +836,12 @@ public class AudioManager {
         };
     }
 
+    /** วาด BossBar ใหม่ (เช่น หลังเปลี่ยนภาษา) */
+    public void refreshDisplays(UUID uuid) {
+        PlayerBoomboxSession session = activeSessions.get(uuid);
+        if (session != null) session.refreshBossBar();
+    }
+
     public void handlePlayerSpeaking(UUID uuid) {
         PlayerBoomboxSession session = activeSessions.get(uuid);
         if (session != null) {
@@ -873,8 +864,7 @@ public class AudioManager {
                 if (session != null && !session.isStopped()) {
                     session.stop(false);
                     if (p != null && p.isOnline()) {
-                        p.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + 
-                            "§cระบบเล่นเพลงถูกปิดใช้งานชั่วคราวโดยผู้ดูแลระบบ เพลงของคุณจึงถูกหยุด");
+                        plugin.getLang().send(p, "playback.stopped-by-admin");
                     }
                 }
             }
@@ -883,13 +873,6 @@ public class AudioManager {
 
     public void shutdown() {
         shuttingDown = true;
-        if (tickTask != null) {
-            tickTask.cancel();
-        }
-        if (oauthTask != null) {
-            oauthTask.cancel();
-            oauthTask = null;
-        }
         for (PlayerBoomboxSession session : activeSessions.values()) {
             session.destroy();
         }

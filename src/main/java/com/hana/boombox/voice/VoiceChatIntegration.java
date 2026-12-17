@@ -6,7 +6,9 @@ import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
+import de.maxhenkel.voicechat.api.VolumeCategory;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
+import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import org.bukkit.Bukkit;
 
 public class VoiceChatIntegration implements VoicechatPlugin {
@@ -38,12 +40,25 @@ public class VoiceChatIntegration implements VoicechatPlugin {
     public void initialize(VoicechatApi api) {
         if (api instanceof VoicechatServerApi server) {
             this.serverApi = server;
-            plugin.getLogger().info("Simple Voice Chat Server API initialized for HanaBoombox.");
+            plugin.getLogger().info("Simple Voice Chat Server API initialized for Boombox.");
         }
     }
 
     @Override
     public void registerEvents(EventRegistration registration) {
+        registration.registerEvent(VoicechatServerStartedEvent.class, event -> {
+            this.serverApi = event.getVoicechat();
+            try {
+                VolumeCategory category = serverApi.volumeCategoryBuilder()
+                        .setId(VoiceChatCategory.ID)
+                        .setName("Boombox")
+                        .setDescription("Music played by players")
+                        .build();
+                serverApi.registerVolumeCategory(category);
+            } catch (Exception e) {
+                plugin.getLogger().warning("Could not register voice chat volume category: " + e.getMessage());
+            }
+        });
         registration.registerEvent(MicrophonePacketEvent.class, event -> {
             if (plugin.getBoomboxConfig().isAudioDucking() && event.getSenderConnection() != null) {
                 if (event.getSenderConnection().getPlayer() != null) {

@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B clean package
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jar=$(ls target/Boombox-*.jar)
+          (cd target && sha256sum Boombox-*.jar > SHA256SUMS.txt)
+          awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "$jar" target/SHA256SUMS.txt \
+            --title "Boombox $GITHUB_REF_NAME" --notes-file notes.md --prerelease --verify-tag
