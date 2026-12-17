@@ -1,0 +1,93 @@
+# ========================================================
+# HanaBoombox Configuration for Minecraft 1.21.11
+# ========================================================
+
+audio:
+  # เปิด/ปิดการใช้งานระบบเล่นเพลงสำหรับผู้เล่นทั่วไป (หากปิดไว้ เฉพาะ OP/Admin เท่านั้นที่เปิดเพลงได้)
+  enabled: true
+  # รัศมีระยะการได้ยินขั้นต่ำ (นับเป็นบล็อก)
+  # (ตั้งเป็น 0.0 เพื่ออนุญาตให้ผู้เล่นเลือกโหมดฟังคนเดียวส่วนตัว /ds private ได้ หรือตั้งเป็น 1.0+ เพื่อล็อกขั้นต่ำ)
+  min-radius: 0.0
+  # รัศมีระยะการได้ยินเริ่มต้น (นับเป็นบล็อก) สำหรับผู้เล่นที่ยังไม่เคยปรับระยะ
+  default-radius: 10.0
+  # รัศมีระยะการได้ยินสูงสุด (นับเป็นบล็อก)
+  # (หากต้องการให้ได้ยินไกลทั่วทั้งเซิร์ฟเวอร์ สามารถปรับเพิ่มได้ตามต้องการ เช่น 100.0, 500.0 หรือ 1000.0+)
+  max-radius: 100.0
+  # ระดับเสียงเริ่มต้น (0.1 - 1.0) แนะนำ 0.7 เพื่อให้พูดคุยในเกมได้ชัดเจน
+  default-volume: 0.7
+  # ลดเสียงเพลงอัตโนมัติขณะที่เจ้าของกำลังพูดไมค์ (Audio Ducking)
+  # (แนะนำให้ปิดไว้ เพื่อป้องกันเสียงเพลงแกว่งขึ้นลงไม่สม่ำเสมอขณะไมค์มีเสียงรบกวน)
+  audio-ducking: false
+  # ระดับเสียงเพลงขณะที่พูดไมค์
+  ducking-volume: 0.3
+  # จำนวนเพลงสูงสุดใน Playlist ต่อผู้เล่น 1 คน
+  max-queue-size: 50
+
+# ความปลอดภัยเซิร์ฟเวอร์
+safety:
+  # ป้องกัน OP เผลอพิมพ์ /stop เพื่อหยุดเพลง แล้วทำให้เซิร์ฟเวอร์ปิดตัวลง
+  # (เมื่อเปิดไว้ หากพิมพ์ /stop ขณะเล่นเพลง จะหยุดเพลงให้ หรือถ้าไม่เล่นเพลง จะแจ้งเตือนให้พิมพ์ /stop confirm เพื่อปิดเซิร์ฟจริง)
+  prevent-accidental-server-stop: true
+
+# แสดงไตเติ้ลเพลงลอยอยู่เหนือเนมแท็กของผู้เล่นขณะเปิดเพลง (TextDisplay 3D)
+nametag:
+  enabled: true
+  format: "&d🎵 &f{title}"
+  max-title-length: 35
+  # ระยะห่างความสูงลอยอยู่เหนือเนมแท็กชื่อผู้เล่น (บล็อก) ค่าเริ่มต้น 0.5
+  height-offset: 0.5
+
+# การตั้งค่าแหล่งเพลงที่รองรับ (เปิด/ปิดตามต้องการ)
+sources:
+  youtube: true
+  soundcloud: true
+  spotify: true
+  applemusic: true
+  bandcamp: true
+  deezer: true
+  bilibili: true
+  niconico: true
+
+# ปลดล็อก YouTube สำหรับเซิร์ฟเวอร์เช่า (Gravelhost, Hetzner ฯลฯ) ที่ติดบล็อก Bot / Datacenter IP
+# แนะนำให้แอดมินพิมพ์ /boombox oauth ครั้งเดียว แล้วเข้าเว็บที่บอทส่งให้ด้วยบัญชี Google สำรอง (burner)
+# ถ้าไม่ได้ทำ OAuth และ YouTube โหลดไม่ได้ ระบบจะค้นหาเพลงเดิมใน SoundCloud แทน (auto-fallback)
+youtube:
+  # เมื่อ YouTube โหลดไม่ได้ (ถูกบล็อกบอท / ข้อจำกัด IP) ให้ค้นหาเพลงเดิมใน SoundCloud แทนโดยอัตโนมัติ
+  auto-fallback: true
+  oauth:
+    enabled: false
+    refresh-token: ""
+
+# ข้อความภาษาไทย (รองรับ Color Code § หรือ &)
+messages:
+  prefix: "§8[§dBoombox§8] §r"
+  playing: "§a▶ §f{title} §7· {radius}"
+  queued: "§b+ §f{title} §7(#{position})"
+  stopped: "§cหยุดแล้ว"
+  paused: "§eหยุดชั่วคราว"
+  resumed: "§aเล่นต่อแล้ว"
+  skipped: "§6→ §f{title}"
+  empty-queue: "§7คิวว่าง"
+  queue-cleared: "§eล้างคิวแล้ว"
+  loop-changed: "§bวนซ้ำ: §f{mode}"
+  volume-changed: "§aเสียง: §f{volume}%"
+  error-invalid-url: "§cURL ไม่รองรับ §7(ดู §f/info§7)"
+  error-load-failed: "§cโหลดไม่ได้: {error}"
+  youtube-fallback: "§7โหลดไม่ได้ → หาแหล่งอื่นแทน"
+  error-no-playing: "§cไม่มีเพลงเล่นอยู่"
+  error-disabled: "§cระบบปิดอยู่"
+  error-source-disabled: "§cปิดแหล่ง {source} ไว้"
+  error-voicechat: "§cต้องติดตั้ง Simple Voice Chat"
+
+  # ข้อความแสดงข้อมูลเมื่อพิมพ์ /boomboxinfo (หรือ /bbinfo, /boombox, /info)
+  info:
+    lines:
+      - "&8&m=============================="
+      - " &d&lHanaBoombox &7| &fHana &7· &f1.0.0"
+      - " &7เสียง 3D ติดตัว · ปรับระยะเองได้"
+      - "&8&m------------------------------"
+      - " &eแหล่งเพลง: &fYouTube · SoundCloud · Spotify · Apple Music · Bandcamp · Deezer · Bilibili · NicoNico"
+      - "&8&m------------------------------"
+      - " &bคำสั่ง: &f/boombox &7ดูทั้งหมด · &f/p <url> &7เล่น · &f/ss &7หยุด · &f/pu &7หยุดชั่วคราว"
+      - " &f/q &7คิว · &f/next &7ข้าม · &f/lp &7วน · &f/vol &7เสียง · &f/ds &7ระยะ"
+      - "&8&m=============================="

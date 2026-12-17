@@ -1,0 +1,92 @@
+name: HanaBoombox
+version: '1.0.0'
+main: com.hana.boombox.HanaBoombox
+api-version: '1.21'
+author: Hana
+description: Minecraft Boombox 1.21.11 with 3D Spatial Audio and Web Stream Support
+softdepend: [voicechat]
+libraries:
+  - dev.arbjerg:lavaplayer:2.2.7
+
+commands:
+  play:
+    description: Play music from URL or add to playlist queue
+    aliases: [p, bp]
+    usage: /play <url>
+    permission: hanaboombox.play
+  stopsong:
+    description: Stop current playing music
+    aliases: [ss, st, ssong, stopmusic, sstop]
+    usage: /stopsong
+    permission: hanaboombox.stop
+  distancesong:
+    description: Adjust boombox hearing distance (personal setting)
+    aliases: [dsong, ds, distsong, dist, distance, radius, rad]
+    usage: /distancesong <0-10|private>
+    permission: hanaboombox.distancesong
+  pause:
+    description: Toggle pause and resume
+    aliases: [pu]
+    usage: /pause
+    permission: hanaboombox.pause
+  boomboxinfo:
+    description: View supported music sources and author info
+    aliases: [bbinfo, boombox, info, bb]
+    usage: /boomboxinfo
+    permission: hanaboombox.info
+  queue:
+    description: View current playlist queue
+    aliases: [q]
+    usage: /queue
+    permission: hanaboombox.queue
+  skip:
+    description: Skip to next song in playlist
+    aliases: [next]
+    usage: /skip
+    permission: hanaboombox.skip
+  loop:
+    description: Toggle loop mode (off, song, all)
+    aliases: [looping, lloop]
+    usage: /loop [off|song|all]
+    permission: hanaboombox.loop
+  volume:
+    description: Set boombox volume (1-100)
+    aliases: [vol]
+    usage: /volume <1-100>
+    permission: hanaboombox.volume
+  bblock:
+    description: Toggle boombox playback for non-admin players
+    aliases: [boomboxlock]
+    usage: /bblock [on|off|toggle]
+    permission: hanaboombox.admin
+
+permissions:
+  hanaboombox.*:
+    description: Full access to all boombox commands
+    default: op
+    children:
+      hanaboombox.admin: true
+      hanaboombox.play: true
+      hanaboombox.stop: true
+      hanaboombox.distancesong: true
+      hanaboombox.distance: true
+      hanaboombox.pause: true
+      hanaboombox.info: true
+      hanaboombox.queue: true
+      hanaboombox.skip: true
+      hanaboombox.loop: true
+      hanaboombox.volume: true
+  hanaboombox.user:
+    description: Standard player access
+    default: true
+    children:
+      hanaboombox.play: true
+      hanaboombox.stop: true
+      hanaboombox.distancesong: true
+      hanaboombox.distance: true
+      hanaboombox.pause: true
+      hanaboombox.info: true
+      hanaboombox.queue: true
+      hanaboombox.skip: true
+      hanaboombox.loop: true
+      hanaboombox.volume: true

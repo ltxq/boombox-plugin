@@ -1,0 +1,14 @@
+# Build output
+target/
+build/
+
+# Server logs / local debug output
+log*.txt
+*.log
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
