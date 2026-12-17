@@ -38,6 +38,12 @@ public class BoomboxConfig {
     private boolean youtubeOauthEnabled;
     private String youtubeOauthRefreshToken;
     private boolean youtubeAutoFallback;
+    private String youtubePoToken;
+    private String youtubeVisitorData;
+    private String youtubeRemoteCipherUrl;
+    private String youtubeRemoteCipherPassword;
+    private String youtubeProxy;
+    private boolean directUrlEnabled;
 
     private final Map<String, String> messages = new HashMap<>();
 
@@ -88,6 +94,12 @@ public class BoomboxConfig {
         this.youtubeOauthEnabled = config.getBoolean("youtube.oauth.enabled", false);
         this.youtubeOauthRefreshToken = config.getString("youtube.oauth.refresh-token", "");
         this.youtubeAutoFallback = config.getBoolean("youtube.auto-fallback", true);
+        this.youtubePoToken = config.getString("youtube.po-token", "").trim();
+        this.youtubeVisitorData = config.getString("youtube.visitor-data", "").trim();
+        this.youtubeRemoteCipherUrl = config.getString("youtube.remote-cipher.url", "").trim();
+        this.youtubeRemoteCipherPassword = config.getString("youtube.remote-cipher.password", "").trim();
+        this.youtubeProxy = config.getString("youtube.proxy", "").trim();
+        this.directUrlEnabled = config.getBoolean("sources.direct-url", false);
 
         messages.clear();
         if (config.isConfigurationSection("messages")) {
@@ -231,5 +243,30 @@ public class BoomboxConfig {
 
     public String getYoutubeOauthRefreshToken() {
         return youtubeOauthRefreshToken;
+    }
+
+    public String getYoutubePoToken() {
+        return youtubePoToken == null ? "" : youtubePoToken;
+    }
+
+    public String getYoutubeVisitorData() {
+        return youtubeVisitorData == null ? "" : youtubeVisitorData;
+    }
+
+    public String getYoutubeRemoteCipherUrl() {
+        return youtubeRemoteCipherUrl == null ? "" : youtubeRemoteCipherUrl;
+    }
+
+    public String getYoutubeRemoteCipherPassword() {
+        return youtubeRemoteCipherPassword == null ? "" : youtubeRemoteCipherPassword;
+    }
+
+    public String getYoutubeProxy() {
+        return youtubeProxy == null ? "" : youtubeProxy;
+    }
+
+    /** อนุญาตให้เล่นไฟล์เสียงจากลิงก์ตรง (http/https) ทั่วไป ค่าเริ่มต้นปิด */
+    public boolean isDirectUrlEnabled() {
+        return directUrlEnabled;
     }
 }

@@ -93,6 +93,10 @@ public class HanaBoombox extends JavaPlugin {
             getCommand("queue").setExecutor(new QueueCommand(this));
         }
 
+        if (getCommand("shuffle") != null) {
+            getCommand("shuffle").setExecutor(new ShuffleCommand(this));
+        }
+
         if (getCommand("skip") != null) {
             getCommand("skip").setExecutor(new SkipCommand(this));
         }

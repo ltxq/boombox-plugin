@@ -68,31 +68,8 @@ public class AudioManager {
         // Increase parallel track loader pool for fast resolving
         this.playerManager.setItemLoaderThreadPoolSize(10);
 
-        // 1. Register modern YouTube source manager with resilient InnerTube clients
-        // TV HTML5 Simply and Android VR are the most reliable datacenter bypass clients (NO OAuth, NO cipher/base.js issues)
-        this.ytSource = new YoutubeAudioSourceManager(
-            true,
-            new TvHtml5Simply(),
-            new AndroidVr(),
-            new WebEmbedded(),
-            new Ios(),
-            new Music(),
-            new Web(),
-            new Tv()
-        );
-        this.ytSource.setCipherManager(new dev.lavalink.youtube.cipher.ResilientYoutubeCipherManager());
-
-        // Allow automatic fallback between clients on stream drops at ANY position
-        try {
-            dev.lavalink.youtube.track.YoutubeAudioTrack.BAD_STREAM_POSITION_THRESHOLD_MS = Long.MAX_VALUE;
-        } catch (Throwable ignored) {}
-
-        if (plugin.getBoomboxConfig().isYoutubeOauthEnabled()) {
-            String refreshToken = plugin.getBoomboxConfig().getYoutubeOauthRefreshToken();
-            ytSource.useOauth2(refreshToken != null && !refreshToken.isEmpty() ? refreshToken : null, false);
-            plugin.getLogger().info("[Boombox] YouTube OAuth2 enabled to bypass datacenter IP restrictions.");
-        }
-
+        // 1. YouTube: OAuth / poToken / proxy / remote cipher ตามการตั้งค่า (ดู YoutubeSourceFactory)
+        this.ytSource = YoutubeSourceFactory.create(plugin.getBoomboxConfig(), plugin.getLogger());
         playerManager.registerSourceManager(ytSource);
 
         // 2. Register Resilient SoundCloud source manager (supports modern HLS Opus & MP3)
@@ -124,11 +101,17 @@ public class AudioManager {
         playerManager.registerSourceManager(scSource);
 
         // 3. Register all other remote sources, excluding the old deprecated YouTube & SoundCloud sources
-        AudioSourceManagers.registerRemoteSources(playerManager, 
+        // ไม่ลงทะเบียน HttpAudioSourceManager ตัวเดิม (เข้า URL ภายในได้ = SSRF) และไม่ลงทะเบียน local source
+        // (เล่นไฟล์บนดิสก์เซิร์ฟเวอร์ได้) ส่วนลิงก์ตรงใช้ตัวที่บล็อก IP ภายในแทน เมื่อเปิด sources.direct-url
+        AudioSourceManagers.registerRemoteSources(playerManager,
             com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager.class,
-            com.sedmelluq.discord.lavaplayer.source.soundcloud.SoundCloudAudioSourceManager.class
+            com.sedmelluq.discord.lavaplayer.source.soundcloud.SoundCloudAudioSourceManager.class,
+            com.sedmelluq.discord.lavaplayer.source.http.HttpAudioSourceManager.class
         );
-        AudioSourceManagers.registerLocalSource(playerManager);
+        if (plugin.getBoomboxConfig().isDirectUrlEnabled()) {
+            playerManager.registerSourceManager(new com.hana.boombox.audio.resolvers.SafeHttpAudioSourceManager());
+            plugin.getLogger().info("[Boombox] Direct URL playback enabled (internal addresses blocked).");
+        }
 
         // 4. Pre-warm SoundCloud Client ID, YouTube Cipher, and Native Decoders in background thread
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
@@ -745,7 +728,8 @@ public class AudioManager {
                                     } catch (org.bukkit.plugin.IllegalPluginAccessException ignored) {}
                                 }
 
-                                sender.sendMessage("§a§l✔ ยืนยันสิทธิ์สำเร็จ! ปลดล็อก YouTube ทุกเพลงเรียบร้อยแล้ว");
+                                sender.sendMessage("§a§l✔ ยืนยันสิทธิ์สำเร็จ! บันทึก refresh token ลง config.yml แล้ว");
+                                sender.sendMessage("§7แนะนำให้รีสตาร์ทเซิร์ฟเวอร์หนึ่งครั้ง เพื่อให้ระบบใช้ client ที่รองรับ OAuth เป็นอันดับแรก");
                                 return;
                             }
                         }
@@ -769,21 +753,8 @@ public class AudioManager {
      */
     private String applySearchBackendToggles(String query) {
         var cfg = plugin.getBoomboxConfig();
-        String lower = query.toLowerCase(Locale.ROOT);
-        String text;
-        if (lower.startsWith("ytsearch:")) {
-            text = query.substring("ytsearch:".length());
-        } else if (lower.startsWith("ytmsearch:")) {
-            text = query.substring("ytmsearch:".length());
-        } else if (lower.startsWith("scsearch:")) {
-            text = query.substring("scsearch:".length());
-            if (cfg.isSoundcloudEnabled()) return query;
-            return cfg.isYoutubeEnabled() ? "ytsearch:" + text : null;
-        } else {
-            return query; // ลิงก์ตรง ปล่อยให้ isPlatformEnabled ตัดสิน
-        }
-        if (cfg.isYoutubeEnabled()) return query;
-        return cfg.isSoundcloudEnabled() ? "scsearch:" + text : null;
+        return com.hana.boombox.audio.resolvers.SearchBackendRouter.route(
+                query, cfg.isYoutubeEnabled(), cfg.isSoundcloudEnabled());
     }
 
     private boolean isPlatformEnabled(PlatformResolver.PlatformType platform, String query) {

@@ -17,6 +17,13 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <lavaplayer.version>2.2.7</lavaplayer.version>
+        <!-- youtube-source: YouTube เปลี่ยนระบบบ่อย ใช้ build ล่าสุดจาก lavalink (commit 7e11ffa, 2026-12-05)
+             รุ่น release ล่าสุดคือ 1.18.2 (2026-07) ถ้าต้องการรุ่นเสถียรให้เปลี่ยนเป็น 1.18.2 -->
+        <youtube.source.version>7e11ffa8e378047f92cf6f61306be769d3bddb80-SNAPSHOT</youtube.source.version>
+        <junit.version>5.11.4</junit.version>
+        <mockito.version>5.14.2</mockito.version>
+        <shade.prefix>com.hana.boombox.libs</shade.prefix>
     </properties>
 
     <repositories>
@@ -31,6 +38,12 @@
         <repository>
             <id>lavaplayer</id>
             <url>https://maven.lavalink.dev/releases</url>
+        </repository>
+        <repository>
+            <id>lavalink-snapshots</id>
+            <url>https://maven.lavalink.dev/snapshots</url>
+            <releases><enabled>false</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
         </repository>
         <repository>
             <id>jitpack.io</id>
@@ -59,15 +72,22 @@
         <dependency>
             <groupId>dev.arbjerg</groupId>
             <artifactId>lavaplayer</artifactId>
-            <version>2.2.7</version>
+            <version>${lavaplayer.version}</version>
             <scope>provided</scope>
         </dependency>
 
-        <!-- YouTube source manager (bundle ไว้ใน jar เหมือน build.ps1) -->
+        <!-- YouTube source manager (bundle ไว้ใน jar) -->
         <dependency>
             <groupId>dev.lavalink.youtube</groupId>
             <artifactId>common</artifactId>
-            <version>1.18.2</version>
+            <version>${youtube.source.version}</version>
+            <exclusions>
+                <!-- lavaplayer ถูกโหลดผ่าน plugin.yml libraries แล้ว ไม่ต้อง bundle ซ้ำ -->
+                <exclusion>
+                    <groupId>dev.arbjerg</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.grack</groupId>
@@ -83,6 +103,20 @@
             <groupId>org.mozilla</groupId>
             <artifactId>rhino</artifactId>
             <version>1.7.15</version>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -107,8 +141,13 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.0</version>
+                <version>3.6.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -117,6 +156,32 @@
                         </goals>
                         <configuration>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <!-- ย้าย package ของ library ที่ bundle เพื่อไม่ให้ชนกับปลั๊กอินอื่น -->
+                            <!-- หมายเหตุ: ห้าม relocate org.mozilla (Rhino) เพราะตัวคอมไพล์ JS ของ Rhino สร้าง bytecode
+                                 ที่อ้างชื่อ package เดิมแบบตายตัว ถ้าย้ายจะพังตอนถอดรหัสลายเซ็น YouTube
+                                 (ทดสอบแล้ว: NoClassDefFoundError org/mozilla/javascript/Context) -->
+                            <relocations>
+                                <relocation>
+                                    <pattern>com.grack.nanojson</pattern>
+                                    <shadedPattern>${shade.prefix}.nanojson</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                     </execution>
                 </executions>

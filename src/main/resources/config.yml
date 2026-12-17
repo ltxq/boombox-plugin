@@ -47,16 +47,32 @@ sources:
   deezer: true
   bilibili: true
   niconico: true
+  # เล่นไฟล์เสียงจากลิงก์ตรงทั่วไป (เช่น https://example.com/song.mp3)
+  # ค่าเริ่มต้นปิด: ถ้าเปิด ผู้เล่นจะสั่งให้เซิร์ฟเวอร์ดาวน์โหลดจาก URL ใดก็ได้ (ระบบจะบล็อก IP ภายในให้)
+  direct-url: false
 
-# ปลดล็อก YouTube สำหรับเซิร์ฟเวอร์เช่า (Gravelhost, Hetzner ฯลฯ) ที่ติดบล็อก Bot / Datacenter IP
-# แนะนำให้แอดมินพิมพ์ /boombox oauth ครั้งเดียว แล้วเข้าเว็บที่บอทส่งให้ด้วยบัญชี Google สำรอง (burner)
-# ถ้าไม่ได้ทำ OAuth และ YouTube โหลดไม่ได้ ระบบจะค้นหาเพลงเดิมใน SoundCloud แทน (auto-fallback)
+# ===== ปลดล็อก YouTube =====
+# YouTube บล็อก IP ของโฮสต์เช่า/datacenter (อาการ: "Sign in to confirm you're not a bot" หรือ "This video requires login")
+# ไม่มีวิธีไหนรับประกันได้ 100% เพราะ YouTube เปลี่ยนระบบบ่อย แต่ใช้หลายวิธีร่วมกันจะได้ผลดีที่สุด:
+#   1) OAuth (แนะนำที่สุด) : แอดมินพิมพ์ /boombox oauth ครั้งเดียว แล้วล็อกอินด้วยบัญชี Google สำรอง (อย่าใช้บัญชีหลัก)
+#   2) poToken             : ใส่ po-token + visitor-data (สร้างได้จากเครื่องมือ youtube-trusted-session-generator)
+#   3) proxy               : ส่ง traffic YouTube ผ่าน proxy แบบ residential
+#   4) remote-cipher       : ใช้เซิร์ฟเวอร์ yt-cipher ถอดรหัสลายเซ็นเมื่อ YouTube เปลี่ยน player script
+# ถ้าทุกวิธียังโหลดไม่ได้ ระบบจะค้นหาเพลงเดิมใน SoundCloud แทน (auto-fallback)
 youtube:
-  # เมื่อ YouTube โหลดไม่ได้ (ถูกบล็อกบอท / ข้อจำกัด IP) ให้ค้นหาเพลงเดิมใน SoundCloud แทนโดยอัตโนมัติ
   auto-fallback: true
   oauth:
     enabled: false
+    # ถูกเติมให้อัตโนมัติหลังทำ /boombox oauth สำเร็จ (เก็บเป็นความลับ อย่าแชร์ไฟล์นี้)
     refresh-token: ""
+  po-token: ""
+  visitor-data: ""
+  # รูปแบบ http://user:pass@host:port (เว้นว่างเพื่อไม่ใช้ proxy)
+  proxy: ""
+  remote-cipher:
+    # เช่น http://localhost:8001 (เว้นว่างเพื่อใช้ตัวถอดรหัสในเครื่อง)
+    url: ""
+    password: ""
 
 # ข้อความภาษาไทย (รองรับ Color Code § หรือ &)
 messages:
@@ -71,7 +87,7 @@ messages:
   queue-cleared: "§eล้างคิวแล้ว"
   loop-changed: "§bวนซ้ำ: §f{mode}"
   volume-changed: "§aเสียง: §f{volume}%"
-  error-invalid-url: "§cURL ไม่รองรับ §7(ดู §f/info§7)"
+  error-invalid-url: "§cURL ไม่รองรับ §7(ดู §f/boombox§7)"
   error-load-failed: "§cโหลดไม่ได้: {error}"
   youtube-fallback: "§7โหลดไม่ได้ → หาแหล่งอื่นแทน"
   error-no-playing: "§cไม่มีเพลงเล่นอยู่"
@@ -89,5 +105,5 @@ messages:
       - " &eแหล่งเพลง: &fYouTube · SoundCloud · Spotify · Apple Music · Bandcamp · Deezer · Bilibili · NicoNico"
       - "&8&m------------------------------"
       - " &bคำสั่ง: &f/boombox &7ดูทั้งหมด · &f/p <url> &7เล่น · &f/ss &7หยุด · &f/pu &7หยุดชั่วคราว"
-      - " &f/q &7คิว · &f/next &7ข้าม · &f/lp &7วน · &f/vol &7เสียง · &f/ds &7ระยะ"
+      - " &f/q &7คิว · &f/next &7ข้าม · &f/sh &7สลับ · &f/lp &7วน · &f/vol &7เสียง · &f/ds &7ระยะ"
       - "&8&m=============================="

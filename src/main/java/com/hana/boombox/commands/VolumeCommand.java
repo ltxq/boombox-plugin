@@ -27,6 +27,11 @@ public class VolumeCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (!player.hasPermission("hanaboombox.volume")) {
+            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
+            return true;
+        }
+
         PlayerBoomboxSession session = plugin.getAudioManager().getOrCreateSession(player);
 
         if (args.length == 0) {

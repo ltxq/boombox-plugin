@@ -1,5 +1,5 @@
 name: HanaBoombox
-version: '1.0.0'
+version: '${project.version}'
 main: com.hana.boombox.HanaBoombox
 api-version: '1.21'
 author: Hana
@@ -22,7 +22,7 @@ commands:
   distancesong:
     description: Adjust boombox hearing distance (personal setting)
     aliases: [dsong, ds, distsong, dist, distance, radius, rad]
-    usage: /distancesong <0-10|private>
+    usage: /distancesong <ระยะ|private>
     permission: hanaboombox.distancesong
   pause:
     description: Toggle pause and resume
@@ -31,7 +31,7 @@ commands:
     permission: hanaboombox.pause
   boomboxinfo:
     description: View supported music sources and author info
-    aliases: [bbinfo, boombox, info, bb]
+    aliases: [bbinfo, boombox, bb]
     usage: /boomboxinfo
     permission: hanaboombox.info
   queue:
@@ -39,6 +39,11 @@ commands:
     aliases: [q]
     usage: /queue
     permission: hanaboombox.queue
+  shuffle:
+    description: Shuffle the songs waiting in your queue
+    aliases: [sh, mix]
+    usage: /shuffle
+    permission: hanaboombox.shuffle
   skip:
     description: Skip to next song in playlist
     aliases: [next]
@@ -46,7 +51,7 @@ commands:
     permission: hanaboombox.skip
   loop:
     description: Toggle loop mode (off, song, all)
-    aliases: [looping, lloop]
+    aliases: [lp, looping, lloop]
     usage: /loop [off|song|all]
     permission: hanaboombox.loop
   volume:
@@ -74,6 +79,7 @@ permissions:
       hanaboombox.info: true
       hanaboombox.queue: true
       hanaboombox.skip: true
+      hanaboombox.shuffle: true
       hanaboombox.loop: true
       hanaboombox.volume: true
   hanaboombox.user:
@@ -88,5 +94,6 @@ permissions:
       hanaboombox.info: true
       hanaboombox.queue: true
       hanaboombox.skip: true
+      hanaboombox.shuffle: true
       hanaboombox.loop: true
       hanaboombox.volume: true

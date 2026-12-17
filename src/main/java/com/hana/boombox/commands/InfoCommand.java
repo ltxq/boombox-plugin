@@ -109,6 +109,7 @@ public class InfoCommand implements CommandExecutor, TabCompleter {
                 case "pause" -> "pause";
                 case "queue" -> "queue";
                 case "skip", "next" -> "skip";
+                case "shuffle" -> "shuffle";
                 case "loop" -> "loop";
                 case "volume" -> "volume";
                 case "radius", "distance" -> "distancesong";
@@ -118,6 +119,11 @@ public class InfoCommand implements CommandExecutor, TabCompleter {
             if (target != null) {
                 PluginCommand cmd = plugin.getCommand(target);
                 if (cmd != null && cmd.getExecutor() != null) {
+                    // เช็คสิทธิ์ของคำสั่งปลายทางก่อน (เดิม /boombox <sub> ข้ามการเช็คสิทธิ์ได้)
+                    if (!cmd.testPermissionSilent(sender)) {
+                        sender.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
+                        return true;
+                    }
                     return cmd.getExecutor().onCommand(sender, cmd, label,
                             Arrays.copyOfRange(args, 1, args.length));
                 }
@@ -163,7 +169,7 @@ public class InfoCommand implements CommandExecutor, TabCompleter {
             List<String> completions = new ArrayList<>();
             String prefix = args[0].toLowerCase(Locale.ROOT);
             for (String opt : Arrays.asList("play", "stop", "pause", "queue", "skip",
-                    "loop", "volume", "radius", "info")) {
+                    "shuffle", "loop", "volume", "radius", "info")) {
                 if (opt.startsWith(prefix)) {
                     completions.add(opt);
                 }

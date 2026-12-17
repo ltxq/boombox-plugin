@@ -137,26 +137,22 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
                 }
             }
 
-            if (opusEncoder == null || opusEncoder.isClosed()) {
-                opusEncoder = api.createEncoder();
-            }
-
             // Create AudioPlayer with robust supplier that does NOT close on buffering
             if (entityAudioChannel != null) {
                 if (voicechatAudioPlayer != null && voicechatAudioPlayer.isPlaying()) {
                     return;
                 }
 
+                // player เก่าที่ไม่ได้เล่นอยู่ (ยังไม่เริ่ม หรือหยุดไปแล้ว) → ทิ้งพร้อมปิด encoder ของมันเอง
+                // encoder แต่ละตัวเป็นของ player ตัวเดียวเท่านั้น ห้ามส่งต่อให้ player ตัวใหม่
                 if (voicechatAudioPlayer != null) {
                     try {
                         voicechatAudioPlayer.stopPlaying();
                     } catch (Exception ignored) {}
                     voicechatAudioPlayer = null;
                 }
-
-                if (opusEncoder == null || opusEncoder.isClosed()) {
-                    opusEncoder = api.createEncoder();
-                }
+                closeEncoderQuietly(opusEncoder);
+                opusEncoder = api.createEncoder();
 
                 Supplier<short[]> pcmSupplier = new Supplier<short[]>() {
                     private long idleStartTime = 0;
@@ -221,11 +217,7 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
                 voicechatAudioPlayer = createdPlayer;
                 createdPlayer.setOnStopped(() -> {
                     // ปิด encoder ของ player ตัวนี้เสมอ (เดิมแค่ตั้งเป็น null ทำให้ native encoder รั่ว)
-                    try {
-                        if (encoderForPlayer != null && !encoderForPlayer.isClosed()) {
-                            encoderForPlayer.close();
-                        }
-                    } catch (Exception ignored) {}
+                    closeEncoderQuietly(encoderForPlayer);
                     // ล้างฟิลด์เฉพาะเมื่อยังชี้ไปที่ตัวเดิม ไม่ไปทับ player/encoder ตัวใหม่ที่สร้างหลังจากนี้
                     if (opusEncoder == encoderForPlayer) {
                         opusEncoder = null;
@@ -238,6 +230,15 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
         } catch (Exception e) {
             plugin.getLogger().warning("Failed to initialize voice channel for " + player.getName() + ": " + e.getMessage());
         }
+    }
+
+    private static void closeEncoderQuietly(OpusEncoder encoder) {
+        if (encoder == null) return;
+        try {
+            if (!encoder.isClosed()) {
+                encoder.close();
+            }
+        } catch (Exception ignored) {}
     }
 
     private void runMainSafe(Runnable task) {
@@ -468,11 +469,24 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
         trackQueue.clear();
         removeNametag();
 
-        if (voicechatAudioPlayer != null) {
+        // ปลด player + encoder ออกจาก session ทันที เพื่อให้เพลงถัดไปได้ encoder ตัวใหม่เสมอ
+        // - ถ้า player กำลังเล่น: onStopped ของมันจะปิด encoder เอง (อาจเกิดทีหลังบนเธรดของ SVC)
+        // - ถ้า player ไม่ได้เล่น: onStopped อาจไม่ถูกเรียก จึงปิด encoder ที่นี่เลย
+        var oldPlayer = voicechatAudioPlayer;
+        OpusEncoder oldEncoder = opusEncoder;
+        voicechatAudioPlayer = null;
+        opusEncoder = null;
+        if (oldPlayer != null) {
+            boolean wasPlaying = false;
             try {
-                voicechatAudioPlayer.stopPlaying();
+                wasPlaying = oldPlayer.isPlaying();
+                oldPlayer.stopPlaying();
             } catch (Exception ignored) {}
-            voicechatAudioPlayer = null;
+            if (!wasPlaying) {
+                closeEncoderQuietly(oldEncoder);
+            }
+        } else {
+            closeEncoderQuietly(oldEncoder);
         }
 
         if (notifyPlayer) {
@@ -484,15 +498,7 @@ public class PlayerBoomboxSession extends AudioEventAdapter {
     }
 
     public void destroy() {
-        stop(false);
-        if (opusEncoder != null) {
-            try {
-                if (!opusEncoder.isClosed()) {
-                    opusEncoder.close();
-                }
-            } catch (Exception ignored) {}
-            opusEncoder = null;
-        }
+        stop(false); // stop() ปลดและปิด encoder ให้แล้ว
         entityAudioChannel = null;
         try {
             audioPlayer.destroy();

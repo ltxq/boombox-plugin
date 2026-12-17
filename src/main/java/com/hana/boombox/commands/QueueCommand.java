@@ -25,6 +25,11 @@ public class QueueCommand implements CommandExecutor {
             return true;
         }
 
+        if (!player.hasPermission("hanaboombox.queue")) {
+            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
+            return true;
+        }
+
         PlayerBoomboxSession session = plugin.getAudioManager().getSession(player.getUniqueId());
         if (session == null) {
             player.sendMessage(plugin.getBoomboxConfig().getMessage("error-no-playing", null));

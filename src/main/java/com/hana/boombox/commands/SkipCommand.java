@@ -22,6 +22,11 @@ public class SkipCommand implements CommandExecutor {
             return true;
         }
 
+        if (!player.hasPermission("hanaboombox.skip")) {
+            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
+            return true;
+        }
+
         PlayerBoomboxSession session = plugin.getAudioManager().getSession(player.getUniqueId());
         if (session == null || session.getAudioPlayer().getPlayingTrack() == null) {
             player.sendMessage(plugin.getBoomboxConfig().getMessage("error-no-playing", null));

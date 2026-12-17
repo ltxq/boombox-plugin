@@ -28,6 +28,11 @@ public class LoopCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (!player.hasPermission("hanaboombox.loop")) {
+            player.sendMessage(plugin.getBoomboxConfig().getMessage("prefix", null) + "§cคุณไม่มีสิทธิ์ใช้งานคำสั่งนี้");
+            return true;
+        }
+
         PlayerBoomboxSession session = plugin.getAudioManager().getOrCreateSession(player);
 
         TrackQueue.LoopMode newMode;
